@@ -46,6 +46,8 @@ export interface ChaosActions {
 
   // Imprevisti (catalogo condiviso)
   aggiungiImprevisto: (i: NuovoImprevisto) => Imprevisto;
+  /** Aggiunta in blocco (import CSV). */
+  aggiungiImprevisti: (lista: NuovoImprevisto[]) => Imprevisto[];
   aggiornaImprevisto: (id: string, patch: Partial<NuovoImprevisto>) => void;
   eliminaImprevisto: (id: string) => void;
   /** Re-inserisce gli imprevisti di esempio mancanti (senza duplicati). */
@@ -174,10 +176,12 @@ export const useChaosStore = create<ChaosState>()(
       svuotaRosa: () => set((s) => suCarrieraAttiva(s, (c) => ({ ...c, rosa: [] }))),
 
       // --- Imprevisti ------------------------------------------------------
-      aggiungiImprevisto: (i) => {
-        const nuovo: Imprevisto = { id: nuovoId("imp"), ...normalizzaImprevisto(i) };
-        set((s) => ({ imprevisti: [...s.imprevisti, nuovo] }));
-        return nuovo;
+      aggiungiImprevisto: (i) => get().aggiungiImprevisti([i])[0],
+
+      aggiungiImprevisti: (lista) => {
+        const nuovi: Imprevisto[] = lista.map((i) => ({ id: nuovoId("imp"), ...normalizzaImprevisto(i) }));
+        if (nuovi.length) set((s) => ({ imprevisti: [...s.imprevisti, ...nuovi] }));
+        return nuovi;
       },
 
       aggiornaImprevisto: (id, patch) =>

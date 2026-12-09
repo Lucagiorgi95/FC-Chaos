@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Pencil, Plus, RotateCcw, Siren, Trash2 } from "lucide-react";
+import { FileSpreadsheet, Pencil, Plus, RotateCcw, Siren, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CategoriaBadge, GravitaBadge } from "@/components/badges";
@@ -10,6 +10,7 @@ import { EmptyState, PageHeader } from "@/components/page-header";
 import { Segmented } from "@/components/segmented";
 import { DescrizioneConTag } from "@/components/tag-text";
 import { EventFormDialog } from "@/components/events/event-form-dialog";
+import { CsvImportDialog } from "@/components/events/csv-import-dialog";
 import { useChaosStore } from "@/store/useChaosStore";
 import { filtraPerCategoria } from "@/lib/chaos-engine";
 import { CATEGORIA_META, GRAVITA_META } from "@/lib/ui-meta";
@@ -20,6 +21,7 @@ type Modale =
   | { tipo: "nuovo" }
   | { tipo: "modifica"; imprevisto: Imprevisto }
   | { tipo: "elimina"; imprevisto: Imprevisto }
+  | { tipo: "csv" }
   | null;
 
 const ORDINE_GRAVITA = { Catastrofica: 0, Media: 1, Bassa: 2 } as const;
@@ -58,6 +60,9 @@ export function EventsView() {
               }}
             >
               <RotateCcw /> Esempi
+            </Button>
+            <Button variant="outline" onClick={() => setModale({ tipo: "csv" })}>
+              <FileSpreadsheet /> Importa CSV
             </Button>
             <Button onClick={() => setModale({ tipo: "nuovo" })}>
               <Plus /> Nuovo imprevisto
@@ -146,6 +151,15 @@ export function EventsView() {
             azioni.aggiungiImprevisto(dati);
             toast.success("Imprevisto creato");
           }
+        }}
+      />
+      <CsvImportDialog
+        open={modale?.tipo === "csv"}
+        onOpenChange={chiudi}
+        esistenti={imprevisti}
+        onImporta={(lista) => {
+          azioni.aggiungiImprevisti(lista);
+          toast.success(`${lista.length} imprevisti importati`);
         }}
       />
       <ConfirmDialog

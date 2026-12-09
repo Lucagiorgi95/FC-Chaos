@@ -6,7 +6,7 @@ App desktop (Electron) e web responsive che genera **imprevisti** per la Modalit
 
 - **Multi-carriera**: crea, rinomina, elimina e cambia carriera. Ogni carriera ha la sua rosa e il suo storico; il catalogo imprevisti è condiviso.
 - **La Mia Rosa**: giocatori con ruolo (POR/DIF/CEN/ATT), OVR, età e disponibilità. Importazione rapida da testo (`Nome, Ruolo, Età, OVR`) con errori segnalati riga per riga.
-- **Imprevisti**: editor con pulsanti rapidi per i tag dinamici e anteprima.
+- **Imprevisti**: editor con pulsanti rapidi per i tag dinamici e anteprima. **Import da CSV** con anteprima, errori per riga e duplicati saltati; export del catalogo in CSV.
 - **Generatore**: filtro solo per categoria. La gravità viene estratta con pesi **Bassa 65 · Media 27 · Catastrofica 8**, normalizzati sulle gravità presenti nella categoria. Card "Breaking News" con animazione slot, tag risolti evidenziati, *Risorteggia giocatore*, *Accetta* e *Scarta*.
 - **Storico & Vincoli**: vincoli accettati, con stato In Corso / Completato.
 - **Backup JSON**: esporta e importa l'intero stato (menu "Backup dati").
@@ -20,6 +20,92 @@ App desktop (Electron) e web responsive che genera **imprevisti** per la Modalit
 | `{GIOVANE}` | Under 21, preferendo i disponibili (fallback: `{GIOCATORE}` con avviso) |
 | `{CIFRA_M}` | Intero tra 5 e 50 + `M €` |
 | `{PARTITE}` | Intero tra 1 e 5 |
+
+Se un tag compare più volte nello stesso imprevisto (es. `{GIOCATORE} litiga con {GIOCATORE}`), l'app sceglie giocatori diversi quando la rosa lo permette. I tag scritti in modo diverso, come `{ALLENATORE}`, restano testo normale.
+
+## Creare imprevisti con un file CSV
+
+In **Imprevisti → Importa CSV** puoi caricare (o trascinare) un file `.csv`. Prima dell'importazione l'app mostra quali righe verranno aggiunte, quali hanno errori e quali sono già nel catalogo.
+
+### Formato
+
+| Colonna | Obbligatoria | Valori ammessi |
+| --- | --- | --- |
+| `titolo` | sì | Testo breve, max 60 caratteri |
+| `descrizione` | sì | Testo con i tag dinamici, max 400 caratteri |
+| `categoria` | sì | `Calciomercato` · `Pre-Partita` · `Società & Finanze` · `Spogliatoio & Infortuni` (vanno bene anche `Mercato`, `Società`, `Spogliatoio`) |
+| `gravita` | sì | `Bassa` · `Media` · `Catastrofica` |
+
+Regole:
+- La prima riga è l'intestazione. L'ordine delle colonne è libero; maiuscole e accenti non contano (`Gravità` va bene).
+- Il separatore può essere la virgola `,` o il punto e virgola `;`: Excel in italiano salva con `;`.
+- Se un campo contiene il separatore, va racchiuso tra virgolette: `"Testo, con virgola"`. Le virgolette dentro un campo si raddoppiano: `""`.
+- Salva il file in **UTF-8**, altrimenti le lettere accentate si rovinano. In Excel: *Salva con nome → CSV UTF-8*.
+- Le righe con lo stesso titolo e la stessa descrizione di un imprevisto già presente vengono saltate.
+
+Ricorda come funziona la gravità: decide la **rarità** (Bassa 65%, Media 27%, Catastrofica 8%). Per un mazzo equilibrato tieni circa 50% Bassa, 35% Media e 15% Catastrofica.
+
+### Modello
+
+Il modello è nel file [`public/modello-imprevisti.csv`](public/modello-imprevisti.csv) e si scarica anche dall'app (*Importa CSV → Scarica modello*):
+
+```csv
+titolo,descrizione,categoria,gravita
+Offerta indecente,"Un club rivale offre {CIFRA_M} per {TITOLARE}: se l'offerta arriva davvero, sei obbligato ad accettarla.",Calciomercato,Media
+Febbre prima del match,{GIOCATORE} si sveglia con la febbre: non può essere convocato per la prossima partita.,Pre-Partita,Bassa
+Bilancio in rosso,Il presidente impone di vendere giocatori per almeno {CIFRA_M} entro la prossima finestra di mercato.,Società & Finanze,Catastrofica
+Il giovane scalpita,"{GIOVANE} chiede spazio, altrimenti chiederà la cessione: deve giocare almeno 30 minuti nelle prossime {PARTITE} partite.",Spogliatoio & Infortuni,Bassa
+```
+
+Con *Esporta catalogo attuale* ottieni il catalogo intero nello stesso formato: puoi modificarlo in Excel e reimportarlo, o passarlo a un amico.
+
+### Prompt per generare imprevisti con un'IA
+
+Copia il prompt in un assistente IA (Claude, ChatGPT…), cambia il numero e il tema se vuoi, poi salva la risposta come `imprevisti.csv` e importala.
+
+````text
+Sei un game designer esperto della Modalità Carriera dei videogiochi di calcio.
+Crea 20 nuovi "imprevisti" per una app che li estrae a caso durante la carriera.
+Ogni imprevisto è un vincolo concreto che il giocatore deve rispettare nel gioco
+(chi far giocare, chi vendere, quanto spendere, per quante partite…).
+
+FORMATO DI USCITA
+- Rispondi SOLO con un blocco CSV, senza testo prima o dopo.
+- Prima riga esattamente: titolo,descrizione,categoria,gravita
+- Separatore virgola. Racchiudi tra virgolette doppie ogni campo che contiene una virgola.
+- titolo: massimo 60 caratteri, incisivo, stile titolo di giornale sportivo.
+- descrizione: massimo 400 caratteri, in italiano, una o due frasi.
+  Deve dire chiaramente cosa fare, per quanto tempo e/o con quale cifra,
+  in modo verificabile dentro il gioco.
+- categoria: uno di Calciomercato | Pre-Partita | Società & Finanze | Spogliatoio & Infortuni
+- gravita: uno di Bassa | Media | Catastrofica
+
+TAG DINAMICI (usali scritti esattamente così, con le graffe; l'app li sostituisce):
+- {GIOCATORE}  un giocatore disponibile a caso della rosa
+- {TITOLARE}   uno dei primi 11 della rosa per valutazione
+- {GIOVANE}    un giocatore Under 21
+- {CIFRA_M}    una cifra tra 5M € e 50M € (scrivi solo il tag, non aggiungere "€" o "milioni")
+- {PARTITE}    un numero di partite tra 1 e 5 (scrivi "per {PARTITE} partite")
+Non inventare altri tag. Almeno 2 imprevisti su 3 devono usare almeno un tag.
+
+GRAVITÀ
+- Bassa: fastidio gestibile, dura al massimo una partita o poco più (circa 50% degli imprevisti).
+- Media: costringe a cambiare formazione o budget per qualche partita (circa 35%).
+- Catastrofica: evento raro che sconvolge la stagione, es. cessione forzata
+  di un titolare, blocco del mercato, crisi societaria (circa 15%).
+
+REGOLE
+- Distribuisci gli imprevisti in modo equilibrato tra le 4 categorie.
+- Niente nomi di calciatori, club o persone reali.
+- Niente vincoli impossibili da verificare nel gioco.
+- Varia situazioni e tono: realistici, a volte ironici.
+- Non ripetere questi imprevisti già presenti: [incolla qui i titoli che hai già, oppure cancella questa riga]
+````
+
+Consigli:
+- Per una carriera a tema, aggiungi al prompt per esempio *"tema: squadra neopromossa con pochi soldi"* o *"tema: big europea con spogliatoio difficile"*.
+- Se l'IA risponde con un blocco ```` ```csv ````, copia solo le righe al suo interno.
+- Se qualche riga è sbagliata, l'anteprima dell'import ti dice quale e perché; le righe corrette vengono importate comunque.
 
 ## Stack
 
