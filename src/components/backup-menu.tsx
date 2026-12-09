@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Download, HardDrive, Upload } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Download, HardDrive, RefreshCw, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -9,11 +9,13 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/dialogs";
 import { useChaosStore } from "@/store/useChaosStore";
 import { parseBackup } from "@/lib/validation";
+import { notificaAggiornamento, ponteDesktop } from "@/lib/desktop";
 import { cn } from "@/lib/utils";
 import type { BackupFile } from "@/types";
 
@@ -32,6 +34,19 @@ function scaricaJson(dati: unknown, nomeFile: string) {
 export function BackupMenu({ className, iconOnly = false }: { className?: string; iconOnly?: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [inAttesa, setInAttesa] = useState<BackupFile | null>(null);
+  const [versione, setVersione] = useState<string | null>(null);
+  const desktop = versione !== null;
+
+  useEffect(() => {
+    void ponteDesktop()?.versione().then((v) => setVersione(v ?? null));
+  }, []);
+
+  const verificaAggiornamenti = async () => {
+    const ponte = ponteDesktop();
+    const s = await ponte?.aggiornamenti.verifica();
+    // In sviluppo l'updater è spento: nessun evento arriverà, lo diciamo subito.
+    if (ponte && s?.stato === "disattivato") notificaAggiornamento({ ...s, manuale: true }, toast, () => {});
+  };
 
   const esporta = () => {
     const dati = useChaosStore.getState().esportaStato();
@@ -75,6 +90,17 @@ export function BackupMenu({ className, iconOnly = false }: { className?: string
               <Upload className="size-4" /> Importa backup…
             </DropdownMenuItem>
           </DropdownMenuGroup>
+          {desktop && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>FC Chaos v{versione}</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => void verificaAggiornamenti()}>
+                  <RefreshCw className="size-4" /> Verifica aggiornamenti
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 

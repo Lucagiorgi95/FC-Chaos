@@ -13,7 +13,8 @@
     "electron:start": "next build && electron .",
     "electron:smoke": "cross-env FC_CHAOS_SMOKE=1 electron .",
     "dist": "next build && electron-builder",
-    "dist:dir": "next build && electron-builder --dir"
+    "dist:dir": "next build && electron-builder --dir",
+    "release": "next build && electron-builder --publish always"
   },
   "devDependencies": {
     "@base-ui/react": "^1.9.0",
@@ -90,6 +91,21 @@
       "en-US"
     ],
     "compression": "maximum",
-    "asar": true
+    "asar": true,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Lucagiorgi95",
+        "repo": "FC-Chaos",
+        "releaseType": "draft"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lucagiorgi95/FC-Chaos.git"
   }
 }

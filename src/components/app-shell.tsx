@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { CareerSwitcher } from "@/components/career-switcher";
 import { BackupMenu } from "@/components/backup-menu";
+import { UpdateNotifier } from "@/components/update-notifier";
 import { useHasHydrated } from "@/store/useChaosStore";
 import { NAV } from "@/lib/ui-meta";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     // `strict` impedisce di reintrodurre per errore il componente `motion` completo.
     <LazyMotion features={domAnimation} strict>
     <div className="flex min-h-dvh w-full">
+      <UpdateNotifier />
       {/* Sidebar desktop */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
         <div className="flex h-16 items-center px-5">

@@ -1,0 +1,53 @@
+﻿# Crea una release in bozza su GitHub quando si fa push di un tag v* (es. v0.2.0).
+# Quando la bozza viene pubblicata, electron-updater nelle app installate legge
+# latest.yml / latest-mac.yml / latest-linux.yml e scarica l'aggiornamento.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  release:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # La versione del tag deve coincidere con package.json, altrimenti
+      # gli aggiornamenti verrebbero confrontati con la versione sbagliata.
+      - name: Verifica versione
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "v$(node -p 'require("./package.json").version')" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Il tag ${GITHUB_REF_NAME} non coincide con la versione di package.json"; exit 1
+          fi
+      - name: Build e pubblicazione
+        run: npm run release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

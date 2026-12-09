@@ -7,11 +7,12 @@
  * LocalStorage (dove vivono carriere, rose e imprevisti) persiste tra gli avvii.
  * In sviluppo carica il dev server indicato da ELECTRON_START_URL.
  */
-const { app, BrowserWindow, net, protocol, shell, session } = require("electron");
+const { app, BrowserWindow, ipcMain, net, protocol, shell, session } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { resolveAsset } = require("./resolve-asset");
+const { creaAggiornamenti } = require("./updater");
 
 const SCHEME = "app";
 const HOST = "fc-chaos";
@@ -82,6 +83,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: path.join(__dirname, "preload.js"),
       spellcheck: false,
       // Cache del bytecode V8 anche per gli script "freddi": avvii successivi più rapidi.
       v8CacheOptions: "bypassHeatCheck",
@@ -106,6 +108,10 @@ function createWindow() {
         "new Promise(r => setTimeout(() => r(document.querySelector('main')?.innerText.slice(0, 200) ?? ''), 1500))",
       );
       console.log(`[smoke] title=${title}`);
+      const ponte = await mainWindow?.webContents.executeJavaScript(
+        "typeof window.fcChaos?.aggiornamenti?.verifica + ' ' + typeof window.require",
+      );
+      console.log(`[smoke] bridge=${ponte}`);
       console.log(`[smoke] main=${JSON.stringify(html)}`);
       // Navigazione client-side verso un'altra vista.
       const rosa = await mainWindow?.webContents.executeJavaScript(
@@ -129,6 +135,31 @@ function createWindow() {
   });
 }
 
+/**
+ * Le chiamate IPC sono accettate solo dalle pagine dell'app.
+ * @param {Electron.IpcMainInvokeEvent} event
+ */
+function daApp(event) {
+  const url = event.senderFrame?.url ?? "";
+  return isInternal(url);
+}
+
+function registraIpc() {
+  // Gli aggiornamenti funzionano solo nell'app installata (non in sviluppo né nello smoke test).
+  const abilitato = app.isPackaged && !SMOKE && process.env.FC_CHAOS_NO_UPDATES !== "1";
+  const aggiornamenti = creaAggiornamenti({
+    autoUpdater: abilitato ? require("electron-updater").autoUpdater : new (require("node:events").EventEmitter)(),
+    abilitato,
+    invia: (stato) => mainWindow?.webContents.send("aggiornamenti:stato", stato),
+  });
+
+  ipcMain.handle("app:versione", (e) => (daApp(e) ? app.getVersion() : null));
+  ipcMain.handle("aggiornamenti:stato", (e) => (daApp(e) ? aggiornamenti.stato() : null));
+  ipcMain.handle("aggiornamenti:verifica", (e) => (daApp(e) ? aggiornamenti.verifica(true) : null));
+  ipcMain.handle("aggiornamenti:installa", (e) => (daApp(e) ? aggiornamenti.installa() : false));
+  aggiornamenti.avvia();
+}
+
 app.on("second-instance", () => {
   if (!mainWindow) return;
   if (mainWindow.isMinimized()) mainWindow.restore();
@@ -139,6 +170,7 @@ app.whenReady().then(() => {
   // Nessun permesso del browser (camera, notifiche, geolocalizzazione…) è necessario.
   session.defaultSession.setPermissionRequestHandler((_wc, _perm, callback) => callback(false));
   registerAppProtocol();
+  registraIpc();
   createWindow();
 
   app.on("activate", () => {

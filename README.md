@@ -140,7 +140,23 @@ npm run electron:dev    # Next dev server + finestra Electron con hot reload
 npm run electron:start  # build statica e avvio in Electron
 npm run dist            # installer (Windows: NSIS) in dist/
 npm run dist:dir        # solo cartella non installata: dist/win-unpacked/FC Chaos.exe
+npm run release         # build + pubblicazione su GitHub Releases (serve GH_TOKEN)
 ```
+
+### Aggiornamenti automatici
+
+L'app installata controlla gli aggiornamenti su **GitHub Releases** (`Lucagiorgi95/FC-Chaos`) con `electron-updater`: 10 secondi dopo l'avvio e poi ogni 6 ore. La nuova versione si scarica in background e compare una notifica **Riavvia ora**. Se la ignori, l'aggiornamento si installa alla chiusura. Il controllo manuale è in **Backup dati → Verifica aggiornamenti**, dove trovi anche la versione installata. In sviluppo (`electron:dev`, `electron:start`) gli aggiornamenti sono disattivati.
+
+Il renderer non ha accesso a Node: `electron/preload.js` espone solo `window.fcChaos` (versione, stato, verifica, installa). Il processo principale accetta queste chiamate IPC solo dalle pagine `app://fc-chaos`.
+
+**Pubblicare una versione**
+
+1. Aggiorna `version` in `package.json` (es. `0.2.0`) e fai il commit.
+2. `git tag v0.2.0 && git push origin main --tags`.
+3. Il workflow `.github/workflows/release.yml` esegue i test, poi compila Windows, macOS e Linux e carica installer e `latest*.yml` in una **release in bozza**.
+4. Su GitHub controlla la bozza e premi **Publish release**: da quel momento le app installate ricevono l'aggiornamento.
+
+Il workflow si ferma se il tag non coincide con la versione in `package.json`. Su Windows i download sono differenziali grazie ai file `.blockmap`.
 
 
 ## Script
