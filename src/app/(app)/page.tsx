@@ -1,5 +1,10 @@
-import { PageHeader } from "@/components/page-header";
+import { HydrationGate } from "@/components/hydration-gate";
+import { GeneratorView } from "@/components/generator/generator-view";
 
 export default function GeneratorePage() {
-  return <PageHeader kicker="Matchday" titolo="Generatore" descrizione="In arrivo." />;
+  return (
+    <HydrationGate>
+      <GeneratorView />
+    </HydrationGate>
+  );
 }
