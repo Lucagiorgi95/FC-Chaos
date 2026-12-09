@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, m } from "framer-motion";
-import { CheckCircle2, Circle, Dices, History, Trash2 } from "lucide-react";
+import { CheckCircle2, Circle, Dices, History, Link2, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CategoriaBadge, GravitaBadge } from "@/components/badges";
 import { ConfirmDialog } from "@/components/dialogs";
@@ -27,6 +29,18 @@ const formatoData = new Intl.DateTimeFormat("it-IT", {
 export function HistoryView() {
   const carriera = useCarrieraAttiva();
   const azioni = useChaosStore.getState();
+  const imprevisti = useChaosStore((s) => s.imprevisti);
+  const router = useRouter();
+
+  const alterna = (v: VoceStorico) => {
+    const nuova = azioni.toggleStatoVincolo(v.id);
+    if (!nuova) return;
+    const titolo = imprevisti.find((i) => i.id === nuova.imprevistoId)?.titolo ?? "Conseguenza";
+    toast("Si è innescata una catena", {
+      description: "«" + titolo + "» è in arrivo nel Generatore.",
+      action: { label: "Vai", onClick: () => router.push("/") },
+    });
+  };
   const [filtro, setFiltro] = useState<Filtro>("In Corso");
   const [daEliminare, setDaEliminare] = useState<VoceStorico | null>(null);
 
@@ -104,7 +118,7 @@ export function HistoryView() {
                         role="checkbox"
                         aria-checked={completato}
                         aria-label={`Segna «${v.titolo}» come ${completato ? "in corso" : "completato"}`}
-                        onClick={() => azioni.toggleStatoVincolo(v.id)}
+                        onClick={() => alterna(v)}
                         className="mt-0.5 shrink-0 self-start rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {completato ? (
@@ -130,6 +144,11 @@ export function HistoryView() {
                           {v.titolo}
                         </h3>
                         <p className="mt-1 text-sm leading-relaxed text-slate-300">{v.testo}</p>
+                        {v.conseguenzaDi && (
+                          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-violet-300">
+                            <Link2 className="size-3.5" aria-hidden /> Conseguenza di «{v.conseguenzaDi}»
+                          </p>
+                        )}
                         <p className="mt-2 text-xs text-muted-foreground">
                           Accettato il <time dateTime={v.accettatoIl}>{formatoData.format(new Date(v.accettatoIl))}</time>
                         </p>

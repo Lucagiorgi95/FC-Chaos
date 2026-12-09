@@ -14,7 +14,9 @@ import {
   GRAVITA,
   TAGS,
   TAG_GIOCATORE,
+  type Attivazione,
   type FiltroCategoria,
+  type GiocatoreEreditato,
   type Giocatore,
   type Gravita,
   type Imprevisto,
@@ -99,6 +101,14 @@ export function filtraPerCategoria(
   return filtro === "Tutte" ? [...imprevisti] : imprevisti.filter((i) => i.categoria === filtro);
 }
 
+/** Imprevisti estraibili a caso: filtro categoria, esclusi quelli "solo seguito". */
+export function poolEstraibile(
+  imprevisti: readonly Imprevisto[],
+  filtro: FiltroCategoria,
+): Imprevisto[] {
+  return filtraPerCategoria(imprevisti, filtro).filter((i) => !i.soloSeguito);
+}
+
 /**
  * Probabilità effettive (0–1) di ciascuna gravità per il pool dato:
  * le gravità assenti valgono 0 e i pesi restanti sono normalizzati.
@@ -113,7 +123,7 @@ export function probabilitaGravita(pool: readonly Imprevisto[]): Record<Gravita,
 }
 
 /**
- * Estrae un imprevisto dal catalogo filtrato per categoria.
+ * Estrae un imprevisto dal catalogo filtrato per categoria (esclusi i "solo seguito").
  * Restituisce `null` se il pool è vuoto.
  */
 export function estraiImprevisto(
@@ -121,7 +131,7 @@ export function estraiImprevisto(
   filtro: FiltroCategoria = "Tutte",
   rng: Rng = Math.random,
 ): Imprevisto | null {
-  const pool = filtraPerCategoria(imprevisti, filtro);
+  const pool = poolEstraibile(imprevisti, filtro);
   if (pool.length === 0) return null;
   const prob = probabilitaGravita(pool);
   const gravita = pickPesato(
@@ -264,20 +274,48 @@ function risolviTagGiocatore(
   return { tipo: "tag", tag, valore: scelto.nome, giocatoreId: scelto.id };
 }
 
-/** Risolve tutti i tag della descrizione di un imprevisto. */
+/**
+ * Prende un giocatore ereditato (catena): prima uno dello stesso tag, poi uno
+ * qualsiasi, nell'ordine in cui erano stati estratti. Solo se è ancora in rosa.
+ */
+function prendiEreditato(
+  tag: TagGiocatore,
+  ereditati: GiocatoreEreditato[],
+  rosa: readonly Giocatore[],
+): Giocatore | null {
+  const inRosa = (e: GiocatoreEreditato) => rosa.some((g) => g.id === e.giocatoreId);
+  const idx = ereditati.findIndex((e) => e.tag === tag && inRosa(e));
+  const scelta = idx >= 0 ? idx : ereditati.findIndex(inRosa);
+  if (scelta < 0) return null;
+  const [e] = ereditati.splice(scelta, 1);
+  return rosa.find((g) => g.id === e.giocatoreId) ?? null;
+}
+
+/**
+ * Risolve tutti i tag della descrizione di un imprevisto.
+ * `ereditati`: giocatori del vincolo che ha generato questo seguito; i tag
+ * giocatore li riusano (stesse persone della catena) finché ce ne sono.
+ */
 export function risolviImprevisto(
   imprevisto: Imprevisto,
   rosa: readonly Giocatore[],
   rng: Rng = Math.random,
+  ereditati: readonly GiocatoreEreditato[] = [],
 ): ImprevistoRisolto {
   const usati = new Set<string>();
   const avvisi = new Set<string>();
+  const daEreditare = [...ereditati];
   let haTagGiocatore = false;
 
   const segmenti: Segmento[] = tokenizza(imprevisto.descrizione).map((tok) => {
     if (tok.tipo === "testo") return tok;
     if (isTagGiocatore(tok.tag)) {
       haTagGiocatore = true;
+      const erede = prendiEreditato(tok.tag, daEreditare, rosa);
+      if (erede && !usati.has(erede.id)) {
+        usati.add(erede.id);
+        return { tipo: "tag", tag: tok.tag, valore: erede.nome, giocatoreId: erede.id };
+      }
       return risolviTagGiocatore(tok.tag, rosa, usati, avvisi, rng);
     }
     return { tipo: "tag", tag: tok.tag, valore: risolviTagNumerico(tok.tag, rng) };
@@ -319,6 +357,34 @@ export function risorteggiaGiocatori(
     testo: segmentiATesto(segmenti),
     avvisi: [...avvisi],
   };
+}
+
+// ---------------------------------------------------------------------------
+// Catene di eventi
+// ---------------------------------------------------------------------------
+
+/** Giocatori estratti da un imprevisto risolto, nell'ordine del testo. */
+export function giocatoriDaSegmenti(segmenti: readonly Segmento[]): GiocatoreEreditato[] {
+  return segmenti.flatMap((s) =>
+    s.tipo === "tag" && s.giocatoreId && isTagGiocatore(s.tag) ? [{ tag: s.tag, giocatoreId: s.giocatoreId }] : [],
+  );
+}
+
+/**
+ * Tira il dado per il seguito di `imprevisto` al momento `attivazione`.
+ * Restituisce l'imprevisto successivo se la catena scatta, altrimenti null.
+ */
+export function tiraSeguito(
+  imprevisto: Pick<Imprevisto, "seguito">,
+  attivazione: Attivazione,
+  catalogo: readonly Imprevisto[],
+  rng: Rng = Math.random,
+): Imprevisto | null {
+  const s = imprevisto.seguito;
+  if (!s || s.attivazione !== attivazione) return null;
+  const prossimo = catalogo.find((i) => i.id === s.imprevistoId);
+  if (!prossimo) return null;
+  return rng() * 100 < s.probabilita ? prossimo : null;
 }
 
 /** Pipeline completa: filtro → estrazione ponderata → risoluzione tag. */

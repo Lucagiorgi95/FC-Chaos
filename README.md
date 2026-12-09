@@ -8,6 +8,7 @@ App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei v
 - **La Mia Rosa**: giocatori con ruolo (POR/DIF/CEN/ATT), OVR, età e disponibilità. Importazione rapida da testo (`Nome, Ruolo, Età, OVR`) con errori segnalati riga per riga.
 - **Imprevisti**: editor con pulsanti rapidi per i tag dinamici e anteprima. **Import da CSV** con anteprima, errori per riga e duplicati saltati; export del catalogo in CSV.
 - **Generatore**: filtro solo per categoria. La gravità viene estratta con pesi **Bassa 65 · Media 27 · Catastrofica 8**, normalizzati sulle gravità presenti nella categoria. Card "Breaking News" con animazione slot, tag risolti evidenziati, *Risorteggia giocatore*, *Accetta* e *Scarta*.
+- **Catene di eventi**: un imprevisto può sbloccarne un altro quando viene accettato o completato, con la probabilità che scegli. Il seguito ricorda i giocatori coinvolti.
 - **Storico & Vincoli**: vincoli accettati, con stato In Corso / Completato.
 - **Backup JSON**: esporta e importa l'intero stato (menu "Backup dati").
 
@@ -23,6 +24,18 @@ App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei v
 
 Se un tag compare più volte nello stesso imprevisto (es. `{GIOCATORE} litiga con {GIOCATORE}`), l'app sceglie giocatori diversi quando la rosa lo permette. I tag scritti in modo diverso, come `{ALLENATORE}`, restano testo normale.
 
+### Catene di eventi
+
+Nel form di un imprevisto, la sezione **Catena di eventi** permette di collegare un **seguito**:
+
+- **Si attiva quando il vincolo è…** *Accettato* (subito, nel Generatore) oppure *Completato* (quando lo spunti nello Storico; il dado si tira una volta sola).
+- **Probabilità %**: da 1 a 100.
+- **Solo come seguito**: l'imprevisto non esce mai a caso, arriva solo da una catena.
+
+Quando la catena scatta, il seguito compare nel Generatore sotto **Conseguenze in arrivo**. Con *Rivela* lo vedi subito, senza estrazione. Il seguito **eredita i giocatori**: un `{TITOLARE}` che riceve un'offerta sarà lo stesso `{GIOCATORE}` che poi chiede la cessione, se è ancora in rosa. Se scarti una conseguenza, esce dalla coda.
+
+Esempio: *Offerta per {TITOLARE}* → (all'accettazione, 40%) → *{GIOCATORE} chiede la cessione* (solo seguito).
+
 ## Creare imprevisti con un file CSV
 
 In **Imprevisti → Importa CSV** puoi caricare (o trascinare) un file `.csv`. Prima dell'importazione l'app mostra quali righe verranno aggiunte, quali hanno errori e quali sono già nel catalogo.
@@ -35,6 +48,10 @@ In **Imprevisti → Importa CSV** puoi caricare (o trascinare) un file `.csv`. P
 | `descrizione` | sì | Testo con i tag dinamici, max 400 caratteri |
 | `categoria` | sì | `Calciomercato` · `Pre-Partita` · `Società & Finanze` · `Spogliatoio & Infortuni` (vanno bene anche `Mercato`, `Società`, `Spogliatoio`) |
 | `gravita` | sì | `Bassa` · `Media` · `Catastrofica` |
+| `seguito` | no | **Titolo** dell'imprevisto successivo della catena (nello stesso file o già nel catalogo) |
+| `attivazione` | no | `accettazione` · `completamento` (predefinito: completamento) |
+| `probabilita` | no | Intero 1–100, anche con `%` (predefinito: 100) |
+| `solo_seguito` | no | `sì` se l'imprevisto deve arrivare solo da una catena |
 
 Regole:
 - La prima riga è l'intestazione. L'ordine delle colonne è libero; maiuscole e accenti non contano (`Gravità` va bene).

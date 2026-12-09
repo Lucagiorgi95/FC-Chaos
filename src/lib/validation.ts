@@ -3,16 +3,21 @@
  * LocalStorage di versioni precedenti). Nessuna dipendenza esterna.
  */
 import {
+  ATTIVAZIONI,
   CATEGORIE,
   GRAVITA,
   RUOLI,
+  TAG_GIOCATORE,
   type BackupFile,
   type Carriera,
   type Categoria,
+  type ConseguenzaInArrivo,
   type Giocatore,
   type Gravita,
   type Imprevisto,
   type Ruolo,
+  type Seguito,
+  type TagGiocatore,
   type VoceStorico,
 } from "@/types";
 
@@ -51,6 +56,17 @@ export function isGiocatore(v: unknown): v is Giocatore {
   );
 }
 
+export function isSeguito(v: unknown): v is Seguito {
+  return (
+    isRec(v) &&
+    isNonEmptyStr(v.imprevistoId) &&
+    (ATTIVAZIONI as readonly unknown[]).includes(v.attivazione) &&
+    isInt(v.probabilita) &&
+    v.probabilita >= 1 &&
+    v.probabilita <= 100
+  );
+}
+
 export function isImprevisto(v: unknown): v is Imprevisto {
   return (
     isRec(v) &&
@@ -58,7 +74,24 @@ export function isImprevisto(v: unknown): v is Imprevisto {
     isNonEmptyStr(v.titolo) &&
     isNonEmptyStr(v.descrizione) &&
     isCategoria(v.categoria) &&
-    isGravita(v.gravita)
+    isGravita(v.gravita) &&
+    (v.seguito === undefined || isSeguito(v.seguito)) &&
+    (v.soloSeguito === undefined || typeof v.soloSeguito === "boolean")
+  );
+}
+
+const isGiocatoreEreditato = (v: unknown) =>
+  isRec(v) && (TAG_GIOCATORE as readonly unknown[]).includes(v.tag as TagGiocatore) && isNonEmptyStr(v.giocatoreId);
+
+export function isConseguenza(v: unknown): v is ConseguenzaInArrivo {
+  return (
+    isRec(v) &&
+    isNonEmptyStr(v.id) &&
+    isNonEmptyStr(v.imprevistoId) &&
+    isStr(v.origineTitolo) &&
+    Array.isArray(v.giocatori) &&
+    v.giocatori.every(isGiocatoreEreditato) &&
+    isStr(v.creataIl)
   );
 }
 
@@ -72,7 +105,8 @@ export function isVoceStorico(v: unknown): v is VoceStorico {
     isCategoria(v.categoria) &&
     isGravita(v.gravita) &&
     (v.stato === "In Corso" || v.stato === "Completato") &&
-    isStr(v.accettatoIl)
+    isStr(v.accettatoIl) &&
+    (v.giocatori === undefined || (Array.isArray(v.giocatori) && v.giocatori.every(isGiocatoreEreditato)))
   );
 }
 
@@ -85,8 +119,36 @@ export function isCarriera(v: unknown): v is Carriera {
     Array.isArray(v.rosa) &&
     v.rosa.every(isGiocatore) &&
     Array.isArray(v.storico) &&
-    v.storico.every(isVoceStorico)
+    v.storico.every(isVoceStorico) &&
+    // Assente nei dati creati prima delle catene di eventi.
+    (v.inArrivo === undefined || (Array.isArray(v.inArrivo) && v.inArrivo.every(isConseguenza)))
   );
+}
+
+/** Completa i campi aggiunti nelle versioni successive. */
+export function normalizzaCarriera(c: Omit<Carriera, "inArrivo"> & { inArrivo?: ConseguenzaInArrivo[] }): Carriera {
+  return { ...c, inArrivo: c.inArrivo ?? [] };
+}
+
+/**
+ * Rimuove i riferimenti rotti: seguiti verso imprevisti inesistenti e
+ * conseguenze in arrivo di imprevisti eliminati.
+ */
+export function pulisciCatene(imprevisti: Imprevisto[], carriere: Carriera[]) {
+  const ids = new Set(imprevisti.map((i) => i.id));
+  return {
+    imprevisti: imprevisti.map((i): Imprevisto => {
+      if (!i.seguito || ids.has(i.seguito.imprevistoId)) return i;
+      const { seguito: _rotto, ...resto } = i;
+      void _rotto;
+      return resto;
+    }),
+    carriere: carriere.map((c) =>
+      c.inArrivo.every((x) => ids.has(x.imprevistoId))
+        ? c
+        : { ...c, inArrivo: c.inArrivo.filter((x) => ids.has(x.imprevistoId)) },
+    ),
+  };
 }
 
 /** Valida il contenuto di un file di backup già decodificato da JSON. */
@@ -104,7 +166,8 @@ export function validaBackup(raw: unknown): Esito<BackupFile> {
   const idxImp = raw.imprevisti.findIndex((i) => !isImprevisto(i));
   if (idxImp >= 0) return { ok: false, errore: `Imprevisto n. ${idxImp + 1} non valido.` };
 
-  const carriere = raw.carriere as Carriera[];
+  const pulito = pulisciCatene(raw.imprevisti as Imprevisto[], (raw.carriere as Carriera[]).map(normalizzaCarriera));
+  const carriere = pulito.carriere;
   const attiva =
     isStr(raw.carrieraAttivaId) && carriere.some((c) => c.id === raw.carrieraAttivaId)
       ? raw.carrieraAttivaId
@@ -118,7 +181,7 @@ export function validaBackup(raw: unknown): Esito<BackupFile> {
       esportatoIl: isStr(raw.esportatoIl) ? raw.esportatoIl : "",
       carriere,
       carrieraAttivaId: attiva,
-      imprevisti: raw.imprevisti as Imprevisto[],
+      imprevisti: pulito.imprevisti,
     },
   };
 }

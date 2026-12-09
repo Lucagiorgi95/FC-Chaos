@@ -4,23 +4,30 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { Dices, Info, Siren, Users } from "lucide-react";
+import { Dices, Info, Link2, Siren, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { Segmented } from "@/components/segmented";
 import { BreakingNewsCard } from "@/components/generator/breaking-news-card";
 import { SlotReel } from "@/components/generator/slot-reel";
-import { useCarrieraAttiva, useChaosStore } from "@/store/useChaosStore";
+import { selezionaCarrieraAttiva, useCarrieraAttiva, useChaosStore } from "@/store/useChaosStore";
 import {
-  filtraPerCategoria,
   generaImprevisto,
+  poolEstraibile,
   probabilitaGravita,
+  risolviImprevisto,
   risorteggiaGiocatori,
 } from "@/lib/chaos-engine";
 import { CATEGORIA_META, GRAVITA_META } from "@/lib/ui-meta";
 import { cn } from "@/lib/utils";
-import { CATEGORIE, GRAVITA, type FiltroCategoria, type ImprevistoRisolto } from "@/types";
+import {
+  CATEGORIE,
+  GRAVITA,
+  type ConseguenzaInArrivo,
+  type FiltroCategoria,
+  type ImprevistoRisolto,
+} from "@/types";
 
 type Fase = "attesa" | "estrazione" | "rivelato";
 
@@ -38,7 +45,8 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const pool = useMemo(() => filtraPerCategoria(imprevisti, filtro), [imprevisti, filtro]);
+  const pool = useMemo(() => poolEstraibile(imprevisti, filtro), [imprevisti, filtro]);
+  const titoli = useMemo(() => new Map(imprevisti.map((i) => [i.id, i.titolo])), [imprevisti]);
   const prob = useMemo(() => probabilitaGravita(pool), [pool]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -67,21 +75,51 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
     setVersione((v) => v + 1);
   };
 
-  const accetta = () => {
-    if (!risultato) return;
-    useChaosStore.getState().accettaImprevisto(risultato);
-    toast.success("Vincolo aggiunto allo storico", {
-      description: risultato.imprevisto.titolo,
-      action: { label: "Vedi", onClick: () => router.push("/storico") },
+  /** Rivela subito una conseguenza della coda, con i giocatori ereditati. */
+  const rivelaConseguenza = (c: ConseguenzaInArrivo) => {
+    const imp = imprevisti.find((i) => i.id === c.imprevistoId);
+    if (!imp) return;
+    clearTimeout(timer.current);
+    setRisultato({
+      ...risolviImprevisto(imp, carriera.rosa, Math.random, c.giocatori),
+      origine: { conseguenzaId: c.id, titolo: c.origineTitolo },
     });
+    setVersione(0);
+    setEstrazioneN((k) => k + 1);
+    setFase("rivelato");
+  };
+
+  /** Nasconde la card senza effetti sui dati. */
+  const chiudi = () => {
     setRisultato(null);
     setFase("attesa");
   };
 
-  const scarta = () => {
-    setRisultato(null);
-    setFase("attesa");
+  const accetta = () => {
+    if (!risultato) return;
+    const store = useChaosStore.getState();
+    const prima = new Set(selezionaCarrieraAttiva(store).inArrivo.map((x) => x.id));
+    store.accettaImprevisto(risultato);
+    const nuova = selezionaCarrieraAttiva(useChaosStore.getState()).inArrivo.find((x) => !prima.has(x.id));
+    toast.success("Vincolo aggiunto allo storico", {
+      description: risultato.imprevisto.titolo,
+      action: { label: "Vedi", onClick: () => router.push("/storico") },
+    });
+    if (nuova) {
+      toast("Si è innescata una catena", {
+        description: `«${titoli.get(nuova.imprevistoId) ?? "Conseguenza"}» è in arrivo.`,
+      });
+    }
+    chiudi();
   };
+
+  /** Scarta: se era una conseguenza della catena, esce dalla coda. */
+  const scarta = () => {
+    if (risultato?.origine) useChaosStore.getState().scartaConseguenza(risultato.origine.conseguenzaId);
+    chiudi();
+  };
+
+  const inArrivo = carriera.inArrivo.filter((c) => titoli.has(c.imprevistoId));
 
   if (imprevisti.length === 0) {
     return (
@@ -117,7 +155,7 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
           value={filtro}
           onChange={(v) => {
             setFiltro(v);
-            if (fase === "rivelato") scarta();
+            if (fase === "rivelato") chiudi();
           }}
           opzioni={[
             { valore: "Tutte" as const, label: "Tutte" },
@@ -164,6 +202,30 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
           ))}
         </ul>
       </section>
+
+      {inArrivo.length > 0 && fase !== "rivelato" && (
+        <section
+          aria-label="Conseguenze in arrivo"
+          className="mb-5 rounded-xl border border-violet-500/40 bg-violet-500/10 p-3 shadow-[0_0_32px_-12px_rgb(139_92_246/0.6)]"
+        >
+          <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-violet-300">
+            <Link2 className="size-3.5" aria-hidden /> Conseguenze in arrivo ({inArrivo.length})
+          </p>
+          <ul className="grid gap-2">
+            {inArrivo.map((c) => (
+              <li key={c.id} className="flex items-center gap-3 rounded-lg bg-black/20 px-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{titoli.get(c.imprevistoId)}</p>
+                  <p className="truncate text-xs text-muted-foreground">Conseguenza di «{c.origineTitolo}»</p>
+                </div>
+                <Button size="sm" variant="outline" disabled={inCorso} onClick={() => rivelaConseguenza(c)}>
+                  Rivela
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {carriera.rosa.length === 0 && (
         <p className="mb-4 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-300">

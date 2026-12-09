@@ -3,12 +3,26 @@
  *
  * Intestazione obbligatoria (ordine libero, maiuscole/accenti indifferenti):
  *   titolo, descrizione, categoria, gravita
+ * Colonne facoltative per le catene di eventi:
+ *   seguito (titolo dell'imprevisto successivo), attivazione, probabilita, solo_seguito
  */
 import { parseCsv, toCsv } from "@/lib/csv";
-import { TAGS, type Categoria, type Gravita, type Imprevisto, type NuovoImprevisto } from "@/types";
+import { nuovoId } from "@/lib/ids";
+import {
+  TAGS,
+  type Attivazione,
+  type Categoria,
+  type Gravita,
+  type Imprevisto,
+  type NuovoImprevisto,
+} from "@/types";
 
 export const COLONNE_CSV = ["titolo", "descrizione", "categoria", "gravita"] as const;
 type Colonna = (typeof COLONNE_CSV)[number];
+
+/** Colonne facoltative (catene). La chiave è il nome normalizzato dell'intestazione. */
+export const COLONNE_CATENA = ["seguito", "attivazione", "probabilita", "solo_seguito"] as const;
+type ColonnaCatena = (typeof COLONNE_CATENA)[number];
 
 export const MAX_TITOLO = 60;
 export const MAX_DESCRIZIONE = 400;
@@ -51,6 +65,20 @@ const ALIAS_GRAVITA: Record<string, Gravita> = {
 export const parseCategoria = (s: string): Categoria | null => ALIAS_CATEGORIA[chiave(s)] ?? null;
 export const parseGravita = (s: string): Gravita | null => ALIAS_GRAVITA[chiave(s)] ?? null;
 
+
+const ALIAS_ATTIVAZIONE: Record<string, Attivazione> = {
+  accettazione: "accettazione",
+  accettato: "accettazione",
+  accettata: "accettazione",
+  completamento: "completamento",
+  completato: "completamento",
+  completata: "completamento",
+};
+export const parseAttivazione = (s: string): Attivazione | null => ALIAS_ATTIVAZIONE[chiave(s)] ?? null;
+
+const VERO = new Set(["si", "s", "yes", "y", "true", "1", "x", "vero"]);
+const FALSO = new Set(["", "no", "n", "false", "0", "falso"]);
+
 /** Chiave per riconoscere i duplicati (stesso titolo e stessa descrizione). */
 export const chiaveImprevisto = (i: Pick<Imprevisto, "titolo" | "descrizione">) =>
   `${chiave(i.titolo)}|${chiave(i.descrizione)}`;
@@ -60,8 +88,13 @@ export interface ErroreCsv {
   messaggio: string;
 }
 
+/** Riga valida del CSV. Il seguito è indicato per titolo e collegato all'import. */
+export interface RigaImprevistoCsv extends Omit<NuovoImprevisto, "seguito"> {
+  rifSeguito?: { titolo: string; attivazione: Attivazione; probabilita: number };
+}
+
 export interface EsitoCsvImprevisti {
-  imprevisti: NuovoImprevisto[];
+  imprevisti: RigaImprevistoCsv[];
   errori: ErroreCsv[];
   /** Righe valide ma già presenti nel catalogo (o ripetute nel file). */
   duplicati: { riga: number; titolo: string }[];
@@ -81,10 +114,11 @@ export function parseCsvImprevisti(testo: string, esistenti: readonly Imprevisto
 
   // Intestazione
   const [intestazione, ...dati] = righe;
-  const indice = new Map<Colonna, number>();
+  const indice = new Map<Colonna | ColonnaCatena, number>();
   intestazione.campi.forEach((c, i) => {
-    const k = chiave(c) as Colonna;
-    if ((COLONNE_CSV as readonly string[]).includes(k) && !indice.has(k)) indice.set(k, i);
+    const k = chiave(c).replace(/ /g, "_") as Colonna | ColonnaCatena;
+    const nota = (COLONNE_CSV as readonly string[]).includes(k) || (COLONNE_CATENA as readonly string[]).includes(k);
+    if (nota && !indice.has(k)) indice.set(k, i);
   });
   const mancanti = COLONNE_CSV.filter((c) => !indice.has(c));
   if (mancanti.length) {
@@ -100,7 +134,15 @@ export function parseCsvImprevisti(testo: string, esistenti: readonly Imprevisto
   }
 
   const visti = new Set(esistenti.map(chiaveImprevisto));
-  const get = (campi: string[], col: Colonna) => (campi[indice.get(col)!] ?? "").trim();
+  const get = (campi: string[], col: Colonna | ColonnaCatena) =>
+    indice.has(col) ? (campi[indice.get(col)!] ?? "").trim() : "";
+
+  // Titoli a cui un seguito può puntare: catalogo + righe del file.
+  const titoliNoti = new Set(esistenti.map((i) => chiave(i.titolo)));
+  for (const { campi } of dati) {
+    const t = get(campi, "titolo");
+    if (t) titoliNoti.add(chiave(t));
+  }
 
   for (const { riga, campi } of dati) {
     const titolo = get(campi, "titolo");
@@ -118,6 +160,31 @@ export function parseCsvImprevisti(testo: string, esistenti: readonly Imprevisto
     const gravita = parseGravita(gravRaw);
     if (!gravita) problemi.push(`gravità «${gravRaw}» non valida`);
 
+    // Catena (facoltativa)
+    const seguitoTitolo = get(campi, "seguito");
+    const attRaw = get(campi, "attivazione");
+    const probRaw = get(campi, "probabilita").replace(/%$/, "").trim();
+    const soloRaw = chiave(get(campi, "solo_seguito"));
+    let rifSeguito: RigaImprevistoCsv["rifSeguito"];
+    if (seguitoTitolo) {
+      const attivazione = attRaw ? parseAttivazione(attRaw) : "completamento";
+      const probabilita = probRaw ? Number(probRaw) : 100;
+      if (!attivazione) problemi.push(`attivazione «${attRaw}» non valida (accettazione o completamento)`);
+      if (!Number.isInteger(probabilita) || probabilita < 1 || probabilita > 100)
+        problemi.push(`probabilità «${probRaw}» non valida (intero 1–100)`);
+      if (attivazione && !problemi.length) {
+        if (!titoliNoti.has(chiave(seguitoTitolo))) {
+          esito.avvisi.push({ riga, messaggio: `seguito «${seguitoTitolo}» non trovato: la catena verrà ignorata` });
+        } else if (chiave(seguitoTitolo) === chiave(titolo)) {
+          esito.avvisi.push({ riga, messaggio: "un imprevisto non può essere il seguito di se stesso: catena ignorata" });
+        } else {
+          rifSeguito = { titolo: seguitoTitolo, attivazione, probabilita };
+        }
+      }
+    }
+    if (!VERO.has(soloRaw) && !FALSO.has(soloRaw)) problemi.push(`solo_seguito «${get(campi, "solo_seguito")}» non valido (sì/no)`);
+    const soloSeguito = VERO.has(soloRaw);
+
     if (problemi.length || !categoria || !gravita) {
       esito.errori.push({ riga, messaggio: problemi.join("; ") });
       continue;
@@ -133,7 +200,14 @@ export function parseCsvImprevisti(testo: string, esistenti: readonly Imprevisto
       });
     }
 
-    const nuovo: NuovoImprevisto = { titolo, descrizione, categoria, gravita };
+    const nuovo: RigaImprevistoCsv = {
+      titolo,
+      descrizione,
+      categoria,
+      gravita,
+      ...(rifSeguito ? { rifSeguito } : {}),
+      ...(soloSeguito ? { soloSeguito } : {}),
+    };
     const k = chiaveImprevisto(nuovo);
     if (visti.has(k)) {
       esito.duplicati.push({ riga, titolo });
@@ -145,10 +219,61 @@ export function parseCsvImprevisti(testo: string, esistenti: readonly Imprevisto
   return esito;
 }
 
-export function imprevistiToCsv(imprevisti: readonly NuovoImprevisto[]): string {
+/**
+ * Trasforma le righe importate in imprevisti con id, collegando i seguiti per
+ * titolo: prima tra le righe del file, poi nel catalogo esistente.
+ */
+export function collegaSeguiti(
+  righe: readonly RigaImprevistoCsv[],
+  esistenti: readonly Imprevisto[],
+  genId: () => string = () => nuovoId("imp"),
+): Imprevisto[] {
+  const conId = righe.map((r) => ({ riga: r, id: genId() }));
+  const perTitolo = new Map<string, string>();
+  for (const i of esistenti) perTitolo.set(chiave(i.titolo), i.id);
+  for (const { riga, id } of conId) perTitolo.set(chiave(riga.titolo), id);
+
+  return conId.map(({ riga, id }) => {
+    const { rifSeguito, ...resto } = riga;
+    const target = rifSeguito ? perTitolo.get(chiave(rifSeguito.titolo)) : undefined;
+    return {
+      id,
+      ...resto,
+      ...(rifSeguito && target && target !== id
+        ? { seguito: { imprevistoId: target, attivazione: rifSeguito.attivazione, probabilita: rifSeguito.probabilita } }
+        : {}),
+    };
+  });
+}
+
+/**
+ * Serializza in CSV. Le colonne delle catene compaiono solo se servono;
+ * il seguito è scritto come titolo (cercato in `catalogo` e nella lista stessa).
+ */
+export function imprevistiToCsv(
+  imprevisti: readonly NuovoImprevisto[] | readonly Imprevisto[],
+  catalogo: readonly Imprevisto[] = [],
+): string {
+  const titoli = new Map<string, string>();
+  for (const i of [...catalogo, ...(imprevisti as readonly Partial<Imprevisto>[])]) {
+    if (i.id && i.titolo) titoli.set(i.id, i.titolo);
+  }
+  const conCatene = imprevisti.some((i) => i.seguito || i.soloSeguito);
+  const intestazione: string[] = conCatene ? [...COLONNE_CSV, ...COLONNE_CATENA] : [...COLONNE_CSV];
   return toCsv([
-    [...COLONNE_CSV],
-    ...imprevisti.map((i) => [i.titolo, i.descrizione, i.categoria, i.gravita]),
+    intestazione,
+    ...imprevisti.map((i) => {
+      const base = [i.titolo, i.descrizione, i.categoria, i.gravita];
+      if (!conCatene) return base;
+      const s = i.seguito && titoli.get(i.seguito.imprevistoId);
+      return [
+        ...base,
+        s ?? "",
+        s && i.seguito ? i.seguito.attivazione : "",
+        s && i.seguito ? String(i.seguito.probabilita) : "",
+        i.soloSeguito ? "sì" : "",
+      ];
+    }),
   ]);
 }
 

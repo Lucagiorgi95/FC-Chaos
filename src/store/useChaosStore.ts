@@ -3,11 +3,24 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { nuovoId } from "@/lib/ids";
 import { carrieraDefault, imprevistiDefault, IMPREVISTI_DEFAULT } from "@/lib/seed";
-import { clampInt, ETA_MAX, ETA_MIN, OVERALL_MAX, OVERALL_MIN, validaBackup } from "@/lib/validation";
+import { giocatoriDaSegmenti, tiraSeguito } from "@/lib/chaos-engine";
+import { collegaSeguiti, type RigaImprevistoCsv } from "@/lib/events-csv";
+import {
+  clampInt,
+  ETA_MAX,
+  ETA_MIN,
+  normalizzaCarriera,
+  OVERALL_MAX,
+  OVERALL_MIN,
+  pulisciCatene,
+  validaBackup,
+} from "@/lib/validation";
 import type {
   BackupFile,
   Carriera,
+  ConseguenzaInArrivo,
   Giocatore,
+  GiocatoreEreditato,
   Imprevisto,
   ImprevistoRisolto,
   NuovoGiocatore,
@@ -48,14 +61,20 @@ export interface ChaosActions {
   aggiungiImprevisto: (i: NuovoImprevisto) => Imprevisto;
   /** Aggiunta in blocco (import CSV). */
   aggiungiImprevisti: (lista: NuovoImprevisto[]) => Imprevisto[];
+  /** Import CSV: crea gli imprevisti e collega i seguiti indicati per titolo. */
+  importaImprevistiCsv: (righe: RigaImprevistoCsv[]) => Imprevisto[];
   aggiornaImprevisto: (id: string, patch: Partial<NuovoImprevisto>) => void;
   eliminaImprevisto: (id: string) => void;
   /** Re-inserisce gli imprevisti di esempio mancanti (senza duplicati). */
   ripristinaImprevistiDefault: () => number;
 
   // Storico (carriera attiva)
+  /** Salva il vincolo; se è il seguito di una catena lo toglie dalla coda e tira il dado per il prossimo. */
   accettaImprevisto: (r: ImprevistoRisolto) => VoceStorico;
-  toggleStatoVincolo: (id: string) => void;
+  /** Alterna In Corso/Completato. Al primo completamento può sbloccare un seguito, che restituisce. */
+  toggleStatoVincolo: (id: string) => ConseguenzaInArrivo | null;
+  /** Rimuove una conseguenza dalla coda senza accettarla. */
+  scartaConseguenza: (id: string) => void;
   eliminaVoceStorico: (id: string) => void;
 
   // Backup
@@ -89,6 +108,10 @@ function normalizzaImprevisto(i: NuovoImprevisto): NuovoImprevisto {
   return { ...i, titolo: i.titolo.trim(), descrizione: i.descrizione.trim() };
 }
 
+function nuovaConseguenza(imprevistoId: string, origineTitolo: string, giocatori: GiocatoreEreditato[]): ConseguenzaInArrivo {
+  return { id: nuovoId("seg"), imprevistoId, origineTitolo, giocatori, creataIl: new Date().toISOString() };
+}
+
 /** Applica `fn` alla sola carriera attiva. */
 function suCarrieraAttiva(s: ChaosData, fn: (c: Carriera) => Carriera): Pick<ChaosData, "carriere"> {
   return { carriere: s.carriere.map((c) => (c.id === s.carrieraAttivaId ? fn(c) : c)) };
@@ -114,6 +137,7 @@ export const useChaosStore = create<ChaosState>()(
           nome: nome.trim() || "Nuova carriera",
           rosa: [],
           storico: [],
+          inArrivo: [],
           creataIl: new Date().toISOString(),
         };
         set((s) => ({ carriere: [...s.carriere, c], carrieraAttivaId: c.id }));
@@ -184,6 +208,12 @@ export const useChaosStore = create<ChaosState>()(
         return nuovi;
       },
 
+      importaImprevistiCsv: (righe) => {
+        const nuovi = collegaSeguiti(righe, get().imprevisti).map((i) => ({ ...i, ...normalizzaImprevisto(i) }));
+        if (nuovi.length) set((s) => ({ imprevisti: [...s.imprevisti, ...nuovi] }));
+        return nuovi;
+      },
+
       aggiornaImprevisto: (id, patch) =>
         set((s) => ({
           imprevisti: s.imprevisti.map((i) =>
@@ -191,7 +221,8 @@ export const useChaosStore = create<ChaosState>()(
           ),
         })),
 
-      eliminaImprevisto: (id) => set((s) => ({ imprevisti: s.imprevisti.filter((i) => i.id !== id) })),
+      eliminaImprevisto: (id) =>
+        set((s) => pulisciCatene(s.imprevisti.filter((i) => i.id !== id), s.carriere)),
 
       ripristinaImprevistiDefault: () => {
         const presenti = new Set(get().imprevisti.map((i) => i.id));
@@ -202,6 +233,10 @@ export const useChaosStore = create<ChaosState>()(
 
       // --- Storico ---------------------------------------------------------
       accettaImprevisto: (r) => {
+        const giocatori = giocatoriDaSegmenti(r.segmenti);
+        // La catena è quella attuale del catalogo (può essere cambiata dopo la rivelazione).
+        const attuale = get().imprevisti.find((i) => i.id === r.imprevisto.id) ?? r.imprevisto;
+        const scatta = tiraSeguito(attuale, "accettazione", get().imprevisti);
         const voce: VoceStorico = {
           id: nuovoId("sto"),
           imprevistoId: r.imprevisto.id,
@@ -211,20 +246,51 @@ export const useChaosStore = create<ChaosState>()(
           gravita: r.imprevisto.gravita,
           stato: "In Corso",
           accettatoIl: new Date().toISOString(),
+          giocatori,
+          seguitoValutato: attuale.seguito?.attivazione === "accettazione",
+          ...(r.origine ? { conseguenzaDi: r.origine.titolo } : {}),
         };
-        set((s) => suCarrieraAttiva(s, (c) => ({ ...c, storico: [voce, ...c.storico] })));
-        return voce;
-      },
-
-      toggleStatoVincolo: (id) =>
+        const nuova = scatta ? nuovaConseguenza(scatta.id, r.imprevisto.titolo, giocatori) : null;
         set((s) =>
           suCarrieraAttiva(s, (c) => ({
             ...c,
-            storico: c.storico.map((v) =>
-              v.id === id ? { ...v, stato: v.stato === "In Corso" ? "Completato" : "In Corso" } : v,
-            ),
+            storico: [voce, ...c.storico],
+            inArrivo: [
+              ...c.inArrivo.filter((x) => x.id !== r.origine?.conseguenzaId),
+              ...(nuova ? [nuova] : []),
+            ],
           })),
-        ),
+        );
+        return voce;
+      },
+
+      toggleStatoVincolo: (id) => {
+        const s = get();
+        const voce = selezionaCarrieraAttiva(s).storico.find((v) => v.id === id);
+        if (!voce) return null;
+        const completa = voce.stato === "In Corso";
+        let nuova: ConseguenzaInArrivo | null = null;
+        if (completa && !voce.seguitoValutato) {
+          const imp = s.imprevisti.find((i) => i.id === voce.imprevistoId);
+          const scatta = imp ? tiraSeguito(imp, "completamento", s.imprevisti) : null;
+          if (scatta) nuova = nuovaConseguenza(scatta.id, voce.titolo, voce.giocatori ?? []);
+        }
+        set((st) =>
+          suCarrieraAttiva(st, (c) => ({
+            ...c,
+            storico: c.storico.map((v) =>
+              v.id === id
+                ? { ...v, stato: completa ? "Completato" : "In Corso", seguitoValutato: v.seguitoValutato || completa }
+                : v,
+            ),
+            inArrivo: nuova ? [...c.inArrivo, nuova] : c.inArrivo,
+          })),
+        );
+        return nuova;
+      },
+
+      scartaConseguenza: (id) =>
+        set((s) => suCarrieraAttiva(s, (c) => ({ ...c, inArrivo: c.inArrivo.filter((x) => x.id !== id) }))),
 
       eliminaVoceStorico: (id) =>
         set((s) => suCarrieraAttiva(s, (c) => ({ ...c, storico: c.storico.filter((v) => v.id !== id) }))),
@@ -254,7 +320,15 @@ export const useChaosStore = create<ChaosState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
+      version: 2,
+      // v1 → v2: le carriere ricevono la coda `inArrivo` (catene di eventi).
+      migrate: (persisted, version) => {
+        const dati = persisted as ChaosData;
+        if (version < 2 && Array.isArray(dati?.carriere)) {
+          return { ...dati, carriere: dati.carriere.map(normalizzaCarriera) };
+        }
+        return dati;
+      },
       storage: createJSONStorage(() => localStorage),
       partialize: (s): ChaosData => ({
         carriere: s.carriere,

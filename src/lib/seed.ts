@@ -139,6 +139,7 @@ export function carrieraDefault(): Carriera {
     nome: "La mia carriera",
     rosa: ROSA_DEMO.map((g) => ({ ...g })),
     storico: [],
+    inArrivo: [],
     creataIl: DATA_SEED,
   };
 }

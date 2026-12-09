@@ -13,6 +13,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Link2 } from "lucide-react";
 import { Segmented } from "@/components/segmented";
 import { DescrizioneConTag } from "@/components/tag-text";
 import { GRAVITA_META, TAG_META } from "@/lib/ui-meta";
@@ -21,6 +23,7 @@ import {
   CATEGORIE,
   GRAVITA,
   TAGS,
+  type Attivazione,
   type Categoria,
   type Gravita,
   type Imprevisto,
@@ -32,6 +35,8 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   imprevisto?: Imprevisto | null;
+  /** Catalogo, per scegliere il seguito della catena. */
+  catalogo?: readonly Imprevisto[];
   onSalva: (dati: NuovoImprevisto) => void;
 }
 
@@ -55,14 +60,21 @@ export function inserisciAlCursore(testo: string, inserto: string, inizio: numbe
   return { testo: nuovo, cursore: prima.length + spazioPrima.length + inserto.length };
 }
 
-function EventForm({ onOpenChange, imprevisto, onSalva }: Props) {
+function EventForm({ onOpenChange, imprevisto, catalogo = [], onSalva }: Props) {
   const [titolo, setTitolo] = useState(imprevisto?.titolo ?? "");
   const [descrizione, setDescrizione] = useState(imprevisto?.descrizione ?? "");
   const [categoria, setCategoria] = useState<Categoria>(imprevisto?.categoria ?? "Pre-Partita");
   const [gravita, setGravita] = useState<Gravita>(imprevisto?.gravita ?? "Bassa");
+  const [seguitoId, setSeguitoId] = useState(imprevisto?.seguito?.imprevistoId ?? "");
+  const [attivazione, setAttivazione] = useState<Attivazione>(imprevisto?.seguito?.attivazione ?? "completamento");
+  const [probabilita, setProbabilita] = useState(String(imprevisto?.seguito?.probabilita ?? 50));
+  const [soloSeguito, setSoloSeguito] = useState(imprevisto?.soloSeguito ?? false);
+  const candidati = catalogo.filter((i) => i.id !== imprevisto?.id);
+  const probN = Number(probabilita);
+  const probValida = Number.isInteger(probN) && probN >= 1 && probN <= 100;
   const areaRef = useRef<HTMLTextAreaElement>(null);
 
-  const valido = titolo.trim().length > 0 && descrizione.trim().length > 0;
+  const valido = titolo.trim().length > 0 && descrizione.trim().length > 0 && (!seguitoId || probValida);
 
   const inserisciTag = (tag: Tag) => {
     const el = areaRef.current;
@@ -82,7 +94,14 @@ function EventForm({ onOpenChange, imprevisto, onSalva }: Props) {
       onSubmit={(e) => {
         e.preventDefault();
         if (!valido) return;
-        onSalva({ titolo: titolo.trim(), descrizione: descrizione.trim(), categoria, gravita });
+        onSalva({
+          titolo: titolo.trim(),
+          descrizione: descrizione.trim(),
+          categoria,
+          gravita,
+          seguito: seguitoId ? { imprevistoId: seguitoId, attivazione, probabilita: probN } : undefined,
+          soloSeguito: soloSeguito || undefined,
+        });
         onOpenChange(false);
       }}
     >
@@ -161,6 +180,69 @@ function EventForm({ onOpenChange, imprevisto, onSalva }: Props) {
           La gravità determina la rarità: Bassa 65% · Media 27% · Catastrofica 8%.
         </p>
       </div>
+
+      <fieldset className="grid gap-3 rounded-lg border border-white/10 bg-white/[0.02] p-3">
+        <legend className="flex items-center gap-1.5 px-1 text-sm font-medium">
+          <Link2 className="size-4 text-primary" aria-hidden /> Catena di eventi
+        </legend>
+        <div className="grid gap-2">
+          <Label htmlFor="ef-seguito">Seguito</Label>
+          <select
+            id="ef-seguito"
+            value={seguitoId}
+            onChange={(e) => setSeguitoId(e.target.value)}
+            className="h-9 rounded-lg border border-input bg-input/30 px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">Nessuno</option>
+            {candidati.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.titolo} ({i.gravita})
+              </option>
+            ))}
+          </select>
+        </div>
+        {seguitoId && (
+          <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
+            <div className="grid gap-2">
+              <Label>Si attiva quando il vincolo è…</Label>
+              <Segmented
+                ariaLabel="Attivazione del seguito"
+                value={attivazione}
+                onChange={setAttivazione}
+                opzioni={[
+                  { valore: "accettazione", label: "Accettato" },
+                  { valore: "completamento", label: "Completato" },
+                ]}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="ef-prob">Probabilità %</Label>
+              <Input
+                id="ef-prob"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={100}
+                value={probabilita}
+                aria-invalid={!probValida}
+                onChange={(e) => setProbabilita(e.target.value)}
+              />
+            </div>
+          </div>
+        )}
+        <label className="flex items-center justify-between gap-3 text-sm">
+          <span>
+            Solo come seguito
+            <span className="block text-xs text-muted-foreground">
+              Non esce mai a caso: arriva solo quando un altro imprevisto lo attiva.
+            </span>
+          </span>
+          <Switch checked={soloSeguito} onCheckedChange={setSoloSeguito} aria-label="Solo come seguito" />
+        </label>
+        <p className="text-xs text-muted-foreground">
+          Il seguito usa gli stessi giocatori dell&apos;imprevisto che lo ha generato, se sono ancora in rosa.
+        </p>
+      </fieldset>
 
       <DialogFooter>
         <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

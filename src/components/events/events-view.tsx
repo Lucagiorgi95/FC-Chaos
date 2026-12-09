@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FileSpreadsheet, Pencil, Plus, RotateCcw, Siren, Trash2 } from "lucide-react";
+import { FileSpreadsheet, Link2, Pencil, Plus, RotateCcw, Siren, Trash2, Workflow } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CategoriaBadge, GravitaBadge } from "@/components/badges";
@@ -41,6 +41,7 @@ export function EventsView() {
     [imprevisti, filtro],
   );
 
+  const titoli = useMemo(() => new Map(imprevisti.map((i) => [i.id, i.titolo])), [imprevisti]);
   const conteggio = GRAVITA.map((g) => ({ g, n: imprevisti.filter((i) => i.gravita === g).length }));
 
   return (
@@ -115,11 +116,26 @@ export function EventsView() {
               <div className="mb-2 flex flex-wrap items-center gap-1.5">
                 <GravitaBadge gravita={imp.gravita} />
                 <CategoriaBadge categoria={imp.categoria} />
+                {imp.soloSeguito && (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-300 ring-1 ring-violet-500/30">
+                    <Workflow className="size-3" aria-hidden /> Solo seguito
+                  </span>
+                )}
               </div>
               <h3 className="font-bold leading-snug">{imp.titolo}</h3>
               <p className="mt-1 flex-1 text-sm leading-relaxed text-muted-foreground">
                 <DescrizioneConTag testo={imp.descrizione} />
               </p>
+              {imp.seguito && (
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-violet-300">
+                  <Link2 className="size-3.5 shrink-0" aria-hidden />
+                  <span className="truncate">
+                    Seguito: {titoli.get(imp.seguito.imprevistoId) ?? "?"} ·{" "}
+                    {imp.seguito.attivazione === "accettazione" ? "all'accettazione" : "al completamento"} ·{" "}
+                    {imp.seguito.probabilita}%
+                  </span>
+                </p>
+              )}
               <div className="mt-3 flex justify-end gap-1">
                 <Button variant="ghost" size="sm" onClick={() => setModale({ tipo: "modifica", imprevisto: imp })}>
                   <Pencil /> Modifica
@@ -143,6 +159,7 @@ export function EventsView() {
         open={modale?.tipo === "nuovo" || modale?.tipo === "modifica"}
         onOpenChange={chiudi}
         imprevisto={modale?.tipo === "modifica" ? modale.imprevisto : null}
+        catalogo={imprevisti}
         onSalva={(dati) => {
           if (modale?.tipo === "modifica") {
             azioni.aggiornaImprevisto(modale.imprevisto.id, dati);
@@ -158,7 +175,7 @@ export function EventsView() {
         onOpenChange={chiudi}
         esistenti={imprevisti}
         onImporta={(lista) => {
-          azioni.aggiungiImprevisti(lista);
+          azioni.importaImprevistiCsv(lista);
           toast.success(`${lista.length} imprevisti importati`);
         }}
       />

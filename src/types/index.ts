@@ -43,6 +43,18 @@ export type FiltroCategoria = Categoria | "Tutte";
 export const GRAVITA = ["Bassa", "Media", "Catastrofica"] as const;
 export type Gravita = (typeof GRAVITA)[number];
 
+/** Quando un imprevisto accettato fa scattare il suo seguito. */
+export const ATTIVAZIONI = ["accettazione", "completamento"] as const;
+export type Attivazione = (typeof ATTIVAZIONI)[number];
+
+/** Collegamento a un imprevisto successivo (catena di eventi). */
+export interface Seguito {
+  imprevistoId: string;
+  attivazione: Attivazione;
+  /** Probabilità in percentuale, 1–100. */
+  probabilita: number;
+}
+
 export interface Imprevisto {
   id: string;
   titolo: string;
@@ -50,6 +62,10 @@ export interface Imprevisto {
   descrizione: string;
   categoria: Categoria;
   gravita: Gravita;
+  /** Evento che può seguire questo (catena). */
+  seguito?: Seguito;
+  /** Se true l'imprevisto non viene estratto a caso: arriva solo come seguito. */
+  soloSeguito?: boolean;
 }
 
 export type NuovoImprevisto = Omit<Imprevisto, "id">;
@@ -77,6 +93,12 @@ export type Segmento =
       giocatoreId?: string;
     };
 
+/** Giocatore estratto da un tag, conservato per passarlo al seguito della catena. */
+export interface GiocatoreEreditato {
+  tag: TagGiocatore;
+  giocatoreId: string;
+}
+
 export interface ImprevistoRisolto {
   imprevisto: Imprevisto;
   segmenti: Segmento[];
@@ -86,6 +108,8 @@ export interface ImprevistoRisolto {
   avvisi: string[];
   /** true se la descrizione contiene almeno un tag giocatore. */
   haTagGiocatore: boolean;
+  /** Presente se l'imprevisto è la conseguenza di un vincolo precedente. */
+  origine?: { conseguenzaId: string; titolo: string };
 }
 
 // ---------------------------------------------------------------------------
@@ -105,6 +129,23 @@ export interface VoceStorico {
   stato: StatoVincolo;
   /** ISO 8601 */
   accettatoIl: string;
+  /** Giocatori estratti (per far proseguire la catena con le stesse persone). */
+  giocatori?: GiocatoreEreditato[];
+  /** true quando il tiro per il seguito è già stato fatto. */
+  seguitoValutato?: boolean;
+  /** Titolo dell'imprevisto da cui questo è scaturito. */
+  conseguenzaDi?: string;
+}
+
+/** Seguito sbloccato, in attesa di essere rivelato nel Generatore. */
+export interface ConseguenzaInArrivo {
+  id: string;
+  imprevistoId: string;
+  /** Titolo del vincolo che l'ha generata. */
+  origineTitolo: string;
+  giocatori: GiocatoreEreditato[];
+  /** ISO 8601 */
+  creataIl: string;
 }
 
 export interface Carriera {
@@ -112,6 +153,8 @@ export interface Carriera {
   nome: string;
   rosa: Giocatore[];
   storico: VoceStorico[];
+  /** Conseguenze sbloccate dalle catene e non ancora rivelate. */
+  inArrivo: ConseguenzaInArrivo[];
   /** ISO 8601 */
   creataIl: string;
 }

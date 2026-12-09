@@ -12,9 +12,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { GravitaBadge } from "@/components/badges";
-import { imprevistiToCsv, MODELLO_CSV, parseCsvImprevisti } from "@/lib/events-csv";
+import { imprevistiToCsv, MODELLO_CSV, parseCsvImprevisti, type RigaImprevistoCsv } from "@/lib/events-csv";
 import { cn } from "@/lib/utils";
-import type { Imprevisto, NuovoImprevisto } from "@/types";
+import type { Imprevisto } from "@/types";
 
 /** Scarica un CSV con BOM UTF-8, così Excel mostra correttamente gli accenti. */
 function scaricaCsv(contenuto: string, nomeFile: string) {
@@ -33,7 +33,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   esistenti: readonly Imprevisto[];
-  onImporta: (lista: NuovoImprevisto[]) => void;
+  onImporta: (righe: RigaImprevistoCsv[]) => void;
 }
 
 export function CsvImportDialog(props: Props) {

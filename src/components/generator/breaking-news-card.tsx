@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { m, useReducedMotion } from "framer-motion";
-import { AlertTriangle, Check, Shuffle, X } from "lucide-react";
+import { AlertTriangle, Check, Link2, Shuffle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CategoriaBadge, GravitaBadge } from "@/components/badges";
 import { isTagGiocatore } from "@/lib/chaos-engine";
@@ -26,7 +26,7 @@ const ETICHETTA_TICKER = {
 } as const;
 
 export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta, onScarta }: Props) {
-  const { imprevisto, segmenti, avvisi, haTagGiocatore } = risultato;
+  const { imprevisto, segmenti, avvisi, haTagGiocatore, origine } = risultato;
   const meta = GRAVITA_META[imprevisto.gravita];
   const catastrofica = imprevisto.gravita === "Catastrofica";
   const riduci = useReducedMotion();
@@ -83,6 +83,11 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <GravitaBadge gravita={imprevisto.gravita} />
           <CategoriaBadge categoria={imprevisto.categoria} />
+          {origine && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-300 ring-1 ring-violet-500/30">
+              <Link2 className="size-3" aria-hidden /> Conseguenza di «{origine.titolo}»
+            </span>
+          )}
         </div>
 
         <h2 className="text-2xl font-black uppercase italic leading-tight tracking-tight sm:text-3xl">
