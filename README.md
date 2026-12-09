@@ -1,6 +1,6 @@
 # FC Chaos
 
-Web app responsive (mobile-first) che genera **imprevisti** per la Modalità Carriera dei videogiochi di calcio: calciomercato, pre-partita, società & finanze, spogliatoio & infortuni.
+App desktop (Electron) e web responsive che genera **imprevisti** per la Modalità Carriera dei videogiochi di calcio: calciomercato, pre-partita, società & finanze, spogliatoio & infortuni.
 
 ## Funzionalità
 
@@ -25,15 +25,30 @@ Web app responsive (mobile-first) che genera **imprevisti** per la Modalità Car
 
 Next.js 16 (App Router) · TypeScript strict · Tailwind CSS v4 · shadcn/ui (Base UI) · Lucide · Framer Motion · Zustand (`persist` su LocalStorage) · Vitest + React Testing Library.
 
+## App desktop (Electron)
+
+FC Chaos è un'app desktop Electron. L'interfaccia Next.js viene esportata come sito statico (`out/`) e il processo principale (`electron/main.js`) la serve tramite il protocollo `app://fc-chaos`. L'origine è fissa, quindi i dati in LocalStorage restano salvati tra un avvio e l'altro.
+
+Sicurezza: `contextIsolation`, `sandbox`, niente `nodeIntegration`, nessun permesso del browser concesso. I link esterni si aprono nel browser di sistema. Il protocollo blocca il path traversal.
+
+```bash
+npm run electron:dev    # Next dev server + finestra Electron con hot reload
+npm run electron:start  # build statica e avvio in Electron
+npm run dist            # installer (Windows: NSIS) in dist/
+npm run dist:dir        # solo cartella non installata: dist/win-unpacked/FC Chaos.exe
+```
+
+La stessa cartella `out/` può essere pubblicata anche come sito web statico.
+
 ## Script
 
 ```bash
 npm install
-npm run dev        # sviluppo su http://localhost:3000
+npm run dev        # solo interfaccia nel browser su http://localhost:3000
 npm test           # suite Vitest
 npm run typecheck  # next typegen + tsc --noEmit
 npm run lint
-npm run build
+npm run build      # export statico in out/
 ```
 
 ## Struttura
@@ -48,6 +63,9 @@ src/
   store/useChaosStore.ts    store Zustand persistito (skipHydration + rehydrate dopo il mount)
   components/               shell, viste (generator, roster, events, history), UI
   app/(app)/                route: / · /rosa · /imprevisti · /storico
+electron/
+  main.js                   processo principale (finestra, protocollo app://, sicurezza)
+  resolve-asset.js          mappatura URL → file dell'export statico
 ```
 
 Tutti i dati restano nel browser (LocalStorage). Non c'è alcun backend.

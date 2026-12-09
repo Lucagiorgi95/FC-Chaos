@@ -14,7 +14,14 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Local editor-extension runtime files (not part of the app).
     ".github/modernize/**",
+    // electron-builder output.
+    "dist/**",
   ]),
+  {
+    // Electron main process: CommonJS in Node.
+    files: ["electron/**/*.js"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
 ]);
 
 export default eslintConfig;
