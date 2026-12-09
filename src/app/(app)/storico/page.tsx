@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/page-header";
+import { HydrationGate } from "@/components/hydration-gate";
+import { HistoryView } from "@/components/history/history-view";
 
 export const metadata: Metadata = { title: "Storico & Vincoli · FC Chaos" };
 
 export default function StoricoPage() {
-  return <PageHeader kicker="Carriera" titolo="Storico & Vincoli" descrizione="In arrivo." />;
+  return (
+    <HydrationGate>
+      <HistoryView />
+    </HydrationGate>
+  );
 }
