@@ -18,8 +18,8 @@ const eslintConfig = defineConfig([
     "dist/**",
   ]),
   {
-    // Electron main process: CommonJS in Node.
-    files: ["electron/**/*.js"],
+    // Electron main process and packaging config: CommonJS in Node.
+    files: ["electron/**/*.js", "packaging/**/*.cjs"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
 ]);

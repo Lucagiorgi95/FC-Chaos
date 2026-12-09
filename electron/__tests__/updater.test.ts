@@ -16,6 +16,7 @@ const { creaAggiornamenti, CONTROLLO_AVVIO_MS, CONTROLLO_PERIODICO_MS } = requir
   CONTROLLO_PERIODICO_MS: number;
 };
 const pkg = require("../../package.json");
+const { creaConfig } = require("../../packaging/signing.cjs") as { creaConfig: (env: object) => Record<string, unknown> & { files: string[]; publish: unknown } };
 
 class FintoUpdater extends EventEmitter {
   autoDownload = false;
@@ -98,7 +99,9 @@ describe("configurazione di pubblicazione", () => {
   });
 
   it("pubblica su GitHub Releases e include preload e updater", () => {
-    expect(pkg.build.publish).toEqual([expect.objectContaining({ provider: "github", owner: "Lucagiorgi95", repo: "FC-Chaos" })]);
-    expect(pkg.build.files).toContain("electron/**/*");
+    const config = creaConfig({});
+    expect(config.publish).toEqual([expect.objectContaining({ provider: "github", owner: "Lucagiorgi95", repo: "FC-Chaos" })]);
+    expect(config.files).toContain("electron/**/*");
+    expect(pkg.build).toBeUndefined(); // la configurazione vive in packaging/
   });
 });

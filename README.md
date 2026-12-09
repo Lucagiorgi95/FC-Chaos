@@ -158,6 +158,42 @@ Il renderer non ha accesso a Node: `electron/preload.js` espone solo `window.fcC
 
 Il workflow si ferma se il tag non coincide con la versione in `package.json`. Su Windows i download sono differenziali grazie ai file `.blockmap`.
 
+### Firma del codice
+
+> **Stato attuale: nessun certificato configurato.** Le build funzionano ma non sono firmate. Windows SmartScreen mostra "Editore sconosciuto" e macOS blocca l'apertura finché non si sceglie *Apri* dal menu contestuale.
+
+La configurazione di electron-builder è in `packaging/electron-builder.config.cjs`. La firma si attiva da sola quando trova le credenziali nelle variabili d'ambiente, in locale o come segreti di GitHub. Per vedere cosa verrà applicato:
+
+```bash
+npm run signing:check
+```
+
+**Windows: scegli una delle due strade**
+
+| Opzione | Costo indicativo | Segreti / variabili GitHub |
+| --- | --- | --- |
+| **Azure Trusted Signing** (consigliata: niente chiavette, reputazione SmartScreen immediata) | ~10 $/mese | Segreti `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`. Variabili `AZURE_TRUSTED_SIGNING_ENDPOINT` (es. `https://weu.codesigning.azure.net`), `AZURE_TRUSTED_SIGNING_ACCOUNT`, `AZURE_TRUSTED_SIGNING_PROFILE`, `AZURE_TRUSTED_SIGNING_PUBLISHER` (il nome sul certificato) |
+| **Certificato OV/EV** in formato `.pfx` (Sectigo, DigiCert, SSL.com…) | 200–500 €/anno | Segreti `WIN_CSC_LINK` (file `.pfx` in base64) e `WIN_CSC_KEY_PASSWORD` |
+
+Azure Trusted Signing richiede un'identità verificata: azienda oppure, dove disponibile, sviluppatore individuale. Dal 2023 i nuovi certificati OV/EV si emettono di solito solo su token hardware o HSM cloud. Un `.pfx` esportabile non è sempre ottenibile: verifica con il fornitore.
+
+**macOS** (facoltativo): serve l'Apple Developer Program (99 $/anno).
+- Segreti `MAC_CSC_LINK` (certificato *Developer ID Application* `.p12` in base64) e `MAC_CSC_KEY_PASSWORD`.
+- Per la notarizzazione: `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`.
+- L'Hardened Runtime è sempre attivo (`packaging/entitlements.mac.plist`).
+
+**Linux**: AppImage non richiede firma.
+
+Per convertire un certificato in base64 da mettere nei segreti:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("certificato.pfx")) | Set-Clipboard
+```
+
+Quando i segreti sono pronti, imposta la variabile di repository `FC_CHAOS_FORCE_SIGNING=1`: da lì una release senza firma fallisce invece di partire non firmata. I file `*.pfx`, `*.p12` e `*.p8` sono in `.gitignore`.
+
+Nota sugli aggiornamenti: quando l'app è firmata, electron-updater su Windows verifica che ogni aggiornamento abbia lo **stesso editore**. Una volta iniziato a firmare, mantieni lo stesso nome editore.
+
 
 ## Script
 
@@ -179,12 +215,20 @@ src/
   lib/roster-parser.ts      parser del bulk import
   lib/validation.ts         validazione runtime (backup JSON)
   lib/seed.ts               12 imprevisti di esempio + rosa demo di fantasia
+  lib/packs.ts              pacchetti di imprevisti a tema
+  lib/desktop.ts            ponte verso Electron (aggiornamenti)
   store/useChaosStore.ts    store Zustand persistito (skipHydration + rehydrate dopo il mount)
   components/               shell, viste (generator, roster, events, history), UI
   app/(app)/                route: / · /rosa · /imprevisti · /storico
 electron/
   main.js                   processo principale (finestra, protocollo app://, sicurezza)
   resolve-asset.js          mappatura URL → file dell'export statico
+  preload.js                API minima esposta al renderer (window.fcChaos)
+  updater.js                aggiornamenti automatici (electron-updater)
+packaging/
+  electron-builder.config.cjs  configurazione di build
+  signing.cjs               firma del codice in base alle variabili d'ambiente
+  entitlements.mac.plist    Hardened Runtime macOS
 ```
 
 Tutti i dati restano in locale nel profilo dell'app (LocalStorage di Electron). Non c'è alcun backend.

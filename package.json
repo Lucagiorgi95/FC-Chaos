@@ -12,9 +12,10 @@
     "electron:dev": "concurrently -k -n next,electron \"next dev\" \"wait-on http-get://localhost:3000 && cross-env ELECTRON_START_URL=http://localhost:3000 electron .\"",
     "electron:start": "next build && electron .",
     "electron:smoke": "cross-env FC_CHAOS_SMOKE=1 electron .",
-    "dist": "next build && electron-builder",
-    "dist:dir": "next build && electron-builder --dir",
-    "release": "next build && electron-builder --publish always"
+    "dist": "next build && electron-builder --config packaging/electron-builder.config.cjs",
+    "dist:dir": "next build && electron-builder --dir --config packaging/electron-builder.config.cjs",
+    "release": "next build && electron-builder --publish always --config packaging/electron-builder.config.cjs",
+    "signing:check": "node packaging/signing-status.cjs"
   },
   "devDependencies": {
     "@base-ui/react": "^1.9.0",
@@ -52,55 +53,6 @@
   },
   "description": "FC Chaos - generatore di imprevisti per la Modalità Carriera (app desktop Electron)",
   "main": "electron/main.js",
-  "build": {
-    "appId": "app.fcchaos.desktop",
-    "productName": "FC Chaos",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "electron/**/*",
-      "!electron/__tests__/**",
-      "out/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        "nsis"
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "shortcutName": "FC Chaos"
-    },
-    "mac": {
-      "target": [
-        "dmg"
-      ],
-      "category": "public.app-category.games"
-    },
-    "linux": {
-      "target": [
-        "AppImage"
-      ],
-      "category": "Game"
-    },
-    "electronLanguages": [
-      "it",
-      "en-US"
-    ],
-    "compression": "maximum",
-    "asar": true,
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "Lucagiorgi95",
-        "repo": "FC-Chaos",
-        "releaseType": "draft"
-      }
-    ]
-  },
   "dependencies": {
     "electron-updater": "^6.8.11"
   },

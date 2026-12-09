@@ -32,6 +32,28 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    # Firma del codice: ogni segreto non impostato arriva vuoto e viene ignorato
+    # (packaging/signing.cjs). Imposta la variabile di repository
+    # FC_CHAOS_FORCE_SIGNING=1 per far fallire la release se la firma manca.
+    env:
+      FC_CHAOS_FORCE_SIGNING: ${{ vars.FC_CHAOS_FORCE_SIGNING }}
+      # Windows — certificato .pfx (base64) …
+      WIN_CSC_LINK: ${{ matrix.os == 'windows-latest' && secrets.WIN_CSC_LINK || '' }}
+      WIN_CSC_KEY_PASSWORD: ${{ matrix.os == 'windows-latest' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+      # … oppure Azure Trusted Signing
+      AZURE_TENANT_ID: ${{ matrix.os == 'windows-latest' && secrets.AZURE_TENANT_ID || '' }}
+      AZURE_CLIENT_ID: ${{ matrix.os == 'windows-latest' && secrets.AZURE_CLIENT_ID || '' }}
+      AZURE_CLIENT_SECRET: ${{ matrix.os == 'windows-latest' && secrets.AZURE_CLIENT_SECRET || '' }}
+      AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ vars.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+      AZURE_TRUSTED_SIGNING_ACCOUNT: ${{ vars.AZURE_TRUSTED_SIGNING_ACCOUNT }}
+      AZURE_TRUSTED_SIGNING_PROFILE: ${{ vars.AZURE_TRUSTED_SIGNING_PROFILE }}
+      AZURE_TRUSTED_SIGNING_PUBLISHER: ${{ vars.AZURE_TRUSTED_SIGNING_PUBLISHER }}
+      # macOS — Developer ID Application (.p12 base64) e notarizzazione
+      CSC_LINK: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_LINK || '' }}
+      CSC_KEY_PASSWORD: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_KEY_PASSWORD || '' }}
+      APPLE_ID: ${{ matrix.os == 'macos-latest' && secrets.APPLE_ID || '' }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.os == 'macos-latest' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+      APPLE_TEAM_ID: ${{ matrix.os == 'macos-latest' && secrets.APPLE_TEAM_ID || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,6 +69,8 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "v$(node -p 'require("./package.json").version')" != "${GITHUB_REF_NAME}" ]; then
             echo "::error::Il tag ${GITHUB_REF_NAME} non coincide con la versione di package.json"; exit 1
           fi
+      - name: Stato firma
+        run: npm run signing:check
       - name: Build e pubblicazione
         run: npm run release
         env:
