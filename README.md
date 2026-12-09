@@ -1,6 +1,6 @@
 # FC Chaos
 
-App desktop (Electron) e web responsive che genera **imprevisti** per la Modalità Carriera dei videogiochi di calcio: calciomercato, pre-partita, società & finanze, spogliatoio & infortuni.
+App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei videogiochi di calcio: calciomercato, pre-partita, società & finanze, spogliatoio & infortuni.
 
 ## Funzionalità
 
@@ -124,13 +124,12 @@ npm run dist            # installer (Windows: NSIS) in dist/
 npm run dist:dir        # solo cartella non installata: dist/win-unpacked/FC Chaos.exe
 ```
 
-La stessa cartella `out/` può essere pubblicata anche come sito web statico.
 
 ## Script
 
 ```bash
 npm install
-npm run dev        # solo interfaccia nel browser su http://localhost:3000
+npm run dev        # dev server Next.js (usato da electron:dev)
 npm test           # suite Vitest
 npm run typecheck  # next typegen + tsc --noEmit
 npm run lint
@@ -154,4 +153,4 @@ electron/
   resolve-asset.js          mappatura URL → file dell'export statico
 ```
 
-Tutti i dati restano nel browser (LocalStorage). Non c'è alcun backend.
+Tutti i dati restano in locale nel profilo dell'app (LocalStorage di Electron). Non c'è alcun backend.

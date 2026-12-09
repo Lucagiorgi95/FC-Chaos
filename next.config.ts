@@ -2,9 +2,8 @@ import type { NextConfig } from "next";
 
 /**
  * FC Chaos gira interamente nel client (dati in LocalStorage, nessun backend),
- * quindi viene esportata come sito statico in `out/`:
- * - l'app Electron la serve da lì tramite il protocollo `app://`
- * - la stessa cartella può essere pubblicata come web app.
+ * quindi viene esportata come sito statico in `out/`
+ * e l'app Electron la serve da lì tramite il protocollo `app://`.
  *
  * Cache Components e Partial Prefetching non sono supportati con
  * `output: "export"`, per questo non sono attivi.

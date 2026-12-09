@@ -68,7 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Header mobile */}
+        {/* Header per finestre strette */}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-white/5 bg-background/85 px-3 backdrop-blur-md md:hidden">
           <Logo className="shrink-0" />
           <div className="ml-auto flex min-w-0 items-center gap-1.5">
@@ -82,10 +82,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* Bottom bar mobile */}
+      {/* Barra in basso per finestre strette */}
       <nav
         aria-label="Navigazione principale"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b1120]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b1120]/95 backdrop-blur-md md:hidden"
       >
         <ul className="grid grid-cols-4">
           {NAV.map(({ href, breve, icona: Icona }) => {

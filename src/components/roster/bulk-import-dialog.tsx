@@ -34,7 +34,7 @@ export function BulkImportDialog(props: Props) {
   );
 }
 
-export function BulkImportForm({ onOpenChange, onImporta }: Props) {
+function BulkImportForm({ onOpenChange, onImporta }: Props) {
   const [testo, setTesto] = useState("");
   const { giocatori, errori } = useMemo(() => parseBulkRoster(testo), [testo]);
   const vuoto = testo.trim().length === 0;

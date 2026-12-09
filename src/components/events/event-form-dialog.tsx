@@ -55,7 +55,7 @@ export function inserisciAlCursore(testo: string, inserto: string, inizio: numbe
   return { testo: nuovo, cursore: prima.length + spazioPrima.length + inserto.length };
 }
 
-export function EventForm({ onOpenChange, imprevisto, onSalva }: Props) {
+function EventForm({ onOpenChange, imprevisto, onSalva }: Props) {
   const [titolo, setTitolo] = useState(imprevisto?.titolo ?? "");
   const [descrizione, setDescrizione] = useState(imprevisto?.descrizione ?? "");
   const [categoria, setCategoria] = useState<Categoria>(imprevisto?.categoria ?? "Pre-Partita");

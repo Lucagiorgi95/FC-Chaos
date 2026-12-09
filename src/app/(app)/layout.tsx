@@ -7,7 +7,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <>
       <StoreHydrator />
       <AppShell>{children}</AppShell>
-      <Toaster theme="dark" position="top-center" richColors closeButton />
+      <Toaster position="top-center" richColors closeButton />
     </>
   );
 }

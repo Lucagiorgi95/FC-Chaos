@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import type { Imprevisto, NuovoImprevisto } from "@/types";
 
 /** Scarica un CSV con BOM UTF-8, così Excel mostra correttamente gli accenti. */
-export function scaricaCsv(contenuto: string, nomeFile: string) {
+function scaricaCsv(contenuto: string, nomeFile: string) {
   const blob = new Blob(["﻿" + contenuto], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -48,7 +48,7 @@ export function CsvImportDialog(props: Props) {
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
-export function CsvImportForm({ onOpenChange, esistenti, onImporta }: Props) {
+function CsvImportForm({ onOpenChange, esistenti, onImporta }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<{ nome: string; testo: string } | null>(null);
   const [erroreFile, setErroreFile] = useState<string | null>(null);

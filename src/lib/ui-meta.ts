@@ -3,7 +3,6 @@ import {
   Dices,
   History,
   Landmark,
-  ListChecks,
   Shirt,
   Siren,
   Stethoscope,
@@ -77,5 +76,3 @@ export const NAV: readonly VoceNav[] = [
   { href: "/imprevisti", label: "Imprevisti", breve: "Imprevisti", icona: Siren },
   { href: "/storico", label: "Storico & Vincoli", breve: "Storico", icona: History },
 ];
-
-export const ICONA_VINCOLI = ListChecks;
