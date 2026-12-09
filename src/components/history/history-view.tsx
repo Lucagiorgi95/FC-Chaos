@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { CheckCircle2, Circle, Dices, History, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CategoriaBadge, GravitaBadge } from "@/components/badges";
@@ -88,9 +88,8 @@ export function HistoryView() {
                 {visibili.map((v) => {
                   const completato = v.stato === "Completato";
                   return (
-                    <motion.li
+                    <m.li
                       key={v.id}
-                      layout
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, x: -24 }}
@@ -144,7 +143,7 @@ export function HistoryView() {
                       >
                         <Trash2 />
                       </Button>
-                    </motion.li>
+                    </m.li>
                   );
                 })}
               </AnimatePresence>

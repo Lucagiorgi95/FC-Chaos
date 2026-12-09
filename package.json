@@ -84,6 +84,12 @@
         "AppImage"
       ],
       "category": "Game"
-    }
+    },
+    "electronLanguages": [
+      "it",
+      "en-US"
+    ],
+    "compression": "maximum",
+    "asar": true
   }
 }

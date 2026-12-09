@@ -83,6 +83,8 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       spellcheck: false,
+      // Cache del bytecode V8 anche per gli script "freddi": avvii successivi più rapidi.
+      v8CacheOptions: "bypassHeatCheck",
     },
   });
 

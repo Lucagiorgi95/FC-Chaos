@@ -85,6 +85,18 @@ describe("GeneratorView", () => {
     expect(dopoCard.querySelector('mark[data-tag="PARTITE"]')?.textContent).toBe(partite);
   });
 
+  it("durante l'estrazione il rullo mostra titoli del mazzo e segnala lo stato occupato", async () => {
+    useChaosStore.setState({ imprevisti: [conGiocatore] });
+    const user = userEvent.setup();
+    const { container } = render(<GeneratorView durataRollMs={400} />);
+    await user.click(screen.getByRole("button", { name: /genera imprevisto/i }));
+    expect(screen.getByRole("button", { name: /estrazione/i })).toBeDisabled();
+    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(await screen.findByText("Test giocatore")).toBeInTheDocument();
+    expect(await screen.findByRole("article", {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(container.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
   it("nasconde 'Risorteggia giocatore' se non ci sono tag giocatore", async () => {
     useChaosStore.setState({ imprevisti: [senzaGiocatore] });
     const user = userEvent.setup();

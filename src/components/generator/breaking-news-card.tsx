@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { AlertTriangle, Check, Shuffle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CategoriaBadge, GravitaBadge } from "@/components/badges";
@@ -32,7 +32,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
   const riduci = useReducedMotion();
 
   return (
-    <motion.article
+    <m.article
       aria-live="polite"
       aria-label={`Imprevisto: ${imprevisto.titolo}`}
       initial={riduci ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96, rotateX: 12 }}
@@ -57,7 +57,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
           {ETICHETTA_TICKER[imprevisto.gravita]}
         </span>
         <div className="relative flex-1 overflow-hidden py-2 text-black/80">
-          <motion.div
+          <m.div
             className="flex w-max gap-8 whitespace-nowrap pl-4"
             animate={riduci ? undefined : { x: ["0%", "-50%"] }}
             transition={{ duration: 14, ease: "linear", repeat: Infinity }}
@@ -75,7 +75,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
                 <span>•</span>
               </Fragment>
             ))}
-          </motion.div>
+          </m.div>
         </div>
       </div>
 
@@ -94,7 +94,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
             s.tipo === "testo" ? (
               <Fragment key={i}>{s.valore}</Fragment>
             ) : (
-              <motion.mark
+              <m.mark
                 key={`${i}-${versione}`}
                 data-tag={s.tag}
                 title={`{${s.tag}}`}
@@ -109,7 +109,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
                 )}
               >
                 {s.valore}
-              </motion.mark>
+              </m.mark>
             ),
           )}
         </p>
@@ -141,6 +141,6 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
           </Button>
         </div>
       </div>
-    </motion.article>
+    </m.article>
   );
 }

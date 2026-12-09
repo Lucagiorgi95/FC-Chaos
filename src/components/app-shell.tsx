@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LazyMotion, domAnimation } from "framer-motion";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { CareerSwitcher } from "@/components/career-switcher";
@@ -31,6 +32,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const idratato = useHasHydrated();
 
   return (
+    // Solo le feature di animazione usate (niente layout/drag): bundle più leggero.
+    // `strict` impedisce di reintrodurre per errore il componente `motion` completo.
+    <LazyMotion features={domAnimation} strict>
     <div className="flex min-h-dvh w-full">
       {/* Sidebar desktop */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
@@ -110,5 +114,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </ul>
       </nav>
     </div>
+    </LazyMotion>
   );
 }

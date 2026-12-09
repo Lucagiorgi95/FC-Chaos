@@ -3,30 +3,28 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Dices, Info, Siren, Users, Zap } from "lucide-react";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { Dices, Info, Siren, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { Segmented } from "@/components/segmented";
 import { BreakingNewsCard } from "@/components/generator/breaking-news-card";
+import { SlotReel } from "@/components/generator/slot-reel";
 import { useCarrieraAttiva, useChaosStore } from "@/store/useChaosStore";
 import {
   filtraPerCategoria,
   generaImprevisto,
-  pickUniforme,
   probabilitaGravita,
   risorteggiaGiocatori,
 } from "@/lib/chaos-engine";
 import { CATEGORIA_META, GRAVITA_META } from "@/lib/ui-meta";
 import { cn } from "@/lib/utils";
-import { CATEGORIE, GRAVITA, type FiltroCategoria, type Imprevisto, type ImprevistoRisolto } from "@/types";
+import { CATEGORIE, GRAVITA, type FiltroCategoria, type ImprevistoRisolto } from "@/types";
 
 type Fase = "attesa" | "estrazione" | "rivelato";
 
 const DURATA_ROLL_MS = 1600;
-const TICK_MS = 85;
-
 export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?: number }) {
   const imprevisti = useChaosStore((s) => s.imprevisti);
   const carriera = useCarrieraAttiva();
@@ -36,19 +34,14 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
   const [fase, setFase] = useState<Fase>("attesa");
   const [risultato, setRisultato] = useState<ImprevistoRisolto | null>(null);
   const [versione, setVersione] = useState(0);
-  const [inRullo, setInRullo] = useState<{ imp: Imprevisto; n: number } | null>(null);
   const [estrazioneN, setEstrazioneN] = useState(0);
   const router = useRouter();
-  const timers = useRef<{ tick?: ReturnType<typeof setInterval>; fine?: ReturnType<typeof setTimeout> }>({});
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const pool = useMemo(() => filtraPerCategoria(imprevisti, filtro), [imprevisti, filtro]);
   const prob = useMemo(() => probabilitaGravita(pool), [pool]);
 
-  const fermaTimer = () => {
-    clearInterval(timers.current.tick);
-    clearTimeout(timers.current.fine);
-  };
-  useEffect(() => fermaTimer, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   // Se l'imprevisto mostrato viene eliminato dal catalogo, si torna in attesa.
   const risultatoValido = risultato && imprevisti.some((i) => i.id === risultato.imprevisto.id);
@@ -56,17 +49,11 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
   const genera = () => {
     const r = generaImprevisto(imprevisti, carriera.rosa, filtro);
     if (!r) return;
-    fermaTimer();
+    clearTimeout(timer.current);
     setRisultato(null);
     setFase("estrazione");
     const durata = riduci ? Math.min(durataRollMs, 250) : durataRollMs;
-    let n = 0;
-    const gira = () => setInRullo({ imp: pickUniforme(pool), n: n++ });
-    gira();
-    timers.current.tick = setInterval(gira, TICK_MS);
-    timers.current.fine = setTimeout(() => {
-      clearInterval(timers.current.tick);
-      setInRullo(null);
+    timer.current = setTimeout(() => {
       setRisultato(r);
       setVersione(0);
       setEstrazioneN((k) => k + 1);
@@ -159,7 +146,7 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
         <div className="flex h-2.5 overflow-hidden rounded-full bg-white/5">
           {GRAVITA.map((g) =>
             prob[g] > 0 ? (
-              <motion.div
+              <m.div
                 key={g}
                 className={GRAVITA_META[g].barra}
                 initial={false}
@@ -192,46 +179,9 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
 
       {(fase !== "rivelato" || !risultatoValido) && (
         <div className="flex flex-col items-center">
-          {/* Slot */}
-          <div
-            className={cn(
-              "pitch-glow relative mb-6 flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10",
-              inCorso && "border-primary/40",
-            )}
-            aria-live="polite"
-          >
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#090d16] to-transparent" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#090d16] to-transparent" />
-            <AnimatePresence mode="popLayout" initial={false}>
-              {inCorso && inRullo ? (
-                <motion.div
-                  key={inRullo.n}
-                  initial={{ y: 40, opacity: 0, filter: "blur(4px)" }}
-                  animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-                  exit={{ y: -40, opacity: 0, filter: "blur(4px)" }}
-                  transition={{ duration: 0.08 }}
-                  className="px-6 text-center"
-                >
-                  <p className={cn("text-xs font-black uppercase tracking-[0.2em]", GRAVITA_META[inRullo.imp.gravita].testo)}>
-                    {inRullo.imp.categoria}
-                  </p>
-                  <p className="mt-1 text-xl font-black uppercase italic tracking-tight sm:text-2xl">{inRullo.imp.titolo}</p>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="idle"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="flex flex-col items-center gap-2 px-6 text-center text-muted-foreground"
-                >
-                  <Zap className="size-8 text-primary" aria-hidden />
-                  <p className="text-sm">Premi il pulsante per estrarre il prossimo imprevisto.</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <SlotReel attivo={inCorso} pool={pool} />
 
-          <motion.div whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
+          <m.div whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
             <Button
               size="lg"
               onClick={genera}
@@ -241,7 +191,7 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
               <Dices className={cn("size-5", inCorso && "animate-spin")} />
               {inCorso ? "Estrazione…" : "Genera imprevisto"}
             </Button>
-          </motion.div>
+          </m.div>
           {pool.length === 0 && (
             <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
               <Info className="size-4" aria-hidden /> Nessun imprevisto in questa categoria.
