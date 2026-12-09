@@ -66,6 +66,8 @@ export interface Imprevisto {
   seguito?: Seguito;
   /** Se true l'imprevisto non viene estratto a caso: arriva solo come seguito. */
   soloSeguito?: boolean;
+  /** Id del pacchetto a tema da cui proviene (assente per gli imprevisti creati a mano). */
+  pacchetto?: string;
 }
 
 export type NuovoImprevisto = Omit<Imprevisto, "id">;

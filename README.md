@@ -8,6 +8,7 @@ App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei v
 - **La Mia Rosa**: giocatori con ruolo (POR/DIF/CEN/ATT), OVR, età e disponibilità. Importazione rapida da testo (`Nome, Ruolo, Età, OVR`) con errori segnalati riga per riga.
 - **Imprevisti**: editor con pulsanti rapidi per i tag dinamici e anteprima. **Import da CSV** con anteprima, errori per riga e duplicati saltati; export del catalogo in CSV.
 - **Generatore**: filtro solo per categoria. La gravità viene estratta con pesi **Bassa 65 · Media 27 · Catastrofica 8**, normalizzati sulle gravità presenti nella categoria. Card "Breaking News" con animazione slot, tag risolti evidenziati, *Risorteggia giocatore*, *Accetta* e *Scarta*.
+- **Pacchetti a tema**: in **Imprevisti → Pacchetti** puoi installare con un clic *Neopromossa*, *Big europea* e *Club in crisi* (11 imprevisti ciascuno, con catene già collegate). Reinstallare aggiunge solo quelli mancanti senza toccare le tue modifiche. Rimuovere un pacchetto elimina i suoi imprevisti e le conseguenze in arrivo, non lo storico.
 - **Catene di eventi**: un imprevisto può sbloccarne un altro quando viene accettato o completato, con la probabilità che scegli. Il seguito ricorda i giocatori coinvolti.
 - **Storico & Vincoli**: vincoli accettati, con stato In Corso / Completato.
 - **Backup JSON**: esporta e importa l'intero stato (menu "Backup dati").

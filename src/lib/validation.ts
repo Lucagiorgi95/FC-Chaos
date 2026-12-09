@@ -76,7 +76,8 @@ export function isImprevisto(v: unknown): v is Imprevisto {
     isCategoria(v.categoria) &&
     isGravita(v.gravita) &&
     (v.seguito === undefined || isSeguito(v.seguito)) &&
-    (v.soloSeguito === undefined || typeof v.soloSeguito === "boolean")
+    (v.soloSeguito === undefined || typeof v.soloSeguito === "boolean") &&
+    (v.pacchetto === undefined || isNonEmptyStr(v.pacchetto))
   );
 }
 

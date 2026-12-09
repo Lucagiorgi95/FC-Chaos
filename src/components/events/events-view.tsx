@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FileSpreadsheet, Link2, Pencil, Plus, RotateCcw, Siren, Trash2, Workflow } from "lucide-react";
+import { FileSpreadsheet, Link2, Package, Pencil, Plus, RotateCcw, Siren, Trash2, Workflow } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CategoriaBadge, GravitaBadge } from "@/components/badges";
@@ -11,6 +11,8 @@ import { Segmented } from "@/components/segmented";
 import { DescrizioneConTag } from "@/components/tag-text";
 import { EventFormDialog } from "@/components/events/event-form-dialog";
 import { CsvImportDialog } from "@/components/events/csv-import-dialog";
+import { PacksDialog } from "@/components/events/packs-dialog";
+import { trovaPacchetto } from "@/lib/packs";
 import { useChaosStore } from "@/store/useChaosStore";
 import { filtraPerCategoria } from "@/lib/chaos-engine";
 import { CATEGORIA_META, GRAVITA_META } from "@/lib/ui-meta";
@@ -22,6 +24,7 @@ type Modale =
   | { tipo: "modifica"; imprevisto: Imprevisto }
   | { tipo: "elimina"; imprevisto: Imprevisto }
   | { tipo: "csv" }
+  | { tipo: "pacchetti" }
   | null;
 
 const ORDINE_GRAVITA = { Catastrofica: 0, Media: 1, Bassa: 2 } as const;
@@ -61,6 +64,9 @@ export function EventsView() {
               }}
             >
               <RotateCcw /> Esempi
+            </Button>
+            <Button variant="outline" onClick={() => setModale({ tipo: "pacchetti" })}>
+              <Package /> Pacchetti
             </Button>
             <Button variant="outline" onClick={() => setModale({ tipo: "csv" })}>
               <FileSpreadsheet /> Importa CSV
@@ -121,6 +127,11 @@ export function EventsView() {
                     <Workflow className="size-3" aria-hidden /> Solo seguito
                   </span>
                 )}
+                {imp.pacchetto && trovaPacchetto(imp.pacchetto) && (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-slate-300 ring-1 ring-white/10">
+                    <Package className="size-3" aria-hidden /> {trovaPacchetto(imp.pacchetto)!.nome}
+                  </span>
+                )}
               </div>
               <h3 className="font-bold leading-snug">{imp.titolo}</h3>
               <p className="mt-1 flex-1 text-sm leading-relaxed text-muted-foreground">
@@ -170,6 +181,7 @@ export function EventsView() {
           }
         }}
       />
+      <PacksDialog open={modale?.tipo === "pacchetti"} onOpenChange={chiudi} />
       <CsvImportDialog
         open={modale?.tipo === "csv"}
         onOpenChange={chiudi}

@@ -5,6 +5,7 @@ import { nuovoId } from "@/lib/ids";
 import { carrieraDefault, imprevistiDefault, IMPREVISTI_DEFAULT } from "@/lib/seed";
 import { giocatoriDaSegmenti, tiraSeguito } from "@/lib/chaos-engine";
 import { collegaSeguiti, type RigaImprevistoCsv } from "@/lib/events-csv";
+import { trovaPacchetto } from "@/lib/packs";
 import {
   clampInt,
   ETA_MAX,
@@ -67,6 +68,10 @@ export interface ChaosActions {
   eliminaImprevisto: (id: string) => void;
   /** Re-inserisce gli imprevisti di esempio mancanti (senza duplicati). */
   ripristinaImprevistiDefault: () => number;
+  /** Aggiunge gli imprevisti mancanti di un pacchetto a tema; restituisce quanti. */
+  installaPacchetto: (id: string) => number;
+  /** Rimuove gli imprevisti del pacchetto (e le relative catene/conseguenze); restituisce quanti. */
+  disinstallaPacchetto: (id: string) => number;
 
   // Storico (carriera attiva)
   /** Salva il vincolo; se è il seguito di una catena lo toglie dalla coda e tira il dado per il prossimo. */
@@ -229,6 +234,21 @@ export const useChaosStore = create<ChaosState>()(
         const mancanti = IMPREVISTI_DEFAULT.filter((i) => !presenti.has(i.id)).map((i) => ({ ...i }));
         if (mancanti.length) set((s) => ({ imprevisti: [...s.imprevisti, ...mancanti] }));
         return mancanti.length;
+      },
+
+      installaPacchetto: (id) => {
+        const p = trovaPacchetto(id);
+        if (!p) return 0;
+        const presenti = new Set(get().imprevisti.map((i) => i.id));
+        const mancanti = p.imprevisti.filter((i) => !presenti.has(i.id)).map((i) => ({ ...i }));
+        if (mancanti.length) set((s) => ({ imprevisti: [...s.imprevisti, ...mancanti] }));
+        return mancanti.length;
+      },
+
+      disinstallaPacchetto: (id) => {
+        const prima = get().imprevisti.length;
+        set((s) => pulisciCatene(s.imprevisti.filter((i) => i.pacchetto !== id), s.carriere));
+        return prima - get().imprevisti.length;
       },
 
       // --- Storico ---------------------------------------------------------
