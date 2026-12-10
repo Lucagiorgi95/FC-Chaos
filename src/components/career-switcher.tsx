@@ -32,7 +32,7 @@ export function CareerSwitcher({ className }: { className?: string }) {
         <DropdownMenuTrigger
           aria-label="Cambia carriera"
           className={cn(
-            "flex min-w-0 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-left text-sm transition-colors outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-ring",
+            "flex min-w-0 items-center gap-2 rounded-lg border border-border bg-white/[0.04] px-2.5 py-2 text-left text-sm transition-colors outline-none hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-ring",
             className,
           )}
         >

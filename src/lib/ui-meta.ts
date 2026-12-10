@@ -24,35 +24,35 @@ export const GRAVITA_META: Record<
 > = {
   Bassa: {
     etichetta: "Bassa",
-    badge: "bg-sky-400/15 text-sky-300 ring-1 ring-sky-400/30",
+    badge: "bg-sky-400/10 text-sky-300 ring-1 ring-inset ring-sky-400/25",
     testo: "text-sky-300",
-    bordo: "border-sky-400/40",
-    glow: "shadow-[0_0_40px_-12px_rgb(56_189_248/0.5)]",
+    bordo: "border-sky-400/35",
+    glow: "shadow-[0_24px_80px_-24px_rgb(56_189_248/0.45)]",
     barra: "bg-sky-400",
   },
   Media: {
     etichetta: "Media",
-    badge: "bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/35",
-    testo: "text-amber-400",
-    bordo: "border-amber-500/50",
-    glow: "shadow-[0_0_48px_-12px_rgb(245_158_11/0.55)]",
-    barra: "bg-amber-500",
+    badge: "bg-amber-400/10 text-amber-300 ring-1 ring-inset ring-amber-400/30",
+    testo: "text-amber-300",
+    bordo: "border-amber-400/45",
+    glow: "shadow-[0_24px_80px_-20px_rgb(251_191_36/0.5)]",
+    barra: "bg-amber-400",
   },
   Catastrofica: {
     etichetta: "Catastrofica",
-    badge: "bg-red-500/15 text-red-400 ring-1 ring-red-500/40",
-    testo: "text-red-400",
-    bordo: "border-red-500/60",
-    glow: "shadow-[0_0_60px_-10px_rgb(239_68_68/0.65)]",
-    barra: "bg-red-500",
+    badge: "bg-[#ff4d5e]/12 text-[#ff7a86] ring-1 ring-inset ring-[#ff4d5e]/35",
+    testo: "text-[#ff7a86]",
+    bordo: "border-[#ff4d5e]/55",
+    glow: "shadow-[0_24px_90px_-16px_rgb(255_77_94/0.6)]",
+    barra: "bg-[#ff4d5e]",
   },
 };
 
 export const RUOLO_META: Record<Ruolo, { nome: string; classe: string }> = {
-  POR: { nome: "Portiere", classe: "bg-amber-500/15 text-amber-300" },
-  DIF: { nome: "Difensore", classe: "bg-sky-500/15 text-sky-300" },
-  CEN: { nome: "Centrocampista", classe: "bg-emerald-500/15 text-emerald-300" },
-  ATT: { nome: "Attaccante", classe: "bg-rose-500/15 text-rose-300" },
+  POR: { nome: "Portiere", classe: "bg-amber-400/10 text-amber-300 ring-amber-400/25" },
+  DIF: { nome: "Difensore", classe: "bg-sky-400/10 text-sky-300 ring-sky-400/25" },
+  CEN: { nome: "Centrocampista", classe: "bg-primary/10 text-primary ring-primary/25" },
+  ATT: { nome: "Attaccante", classe: "bg-[#ff4d5e]/10 text-[#ff7a86] ring-[#ff4d5e]/30" },
 };
 
 export const TAG_META: Record<Tag, { descrizione: string }> = {

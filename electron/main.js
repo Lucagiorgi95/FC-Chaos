@@ -21,6 +21,8 @@ const OUT_DIR = path.join(__dirname, "..", "out");
 const DEV_URL = process.env.ELECTRON_START_URL;
 /** Avvio di verifica: carica la pagina, stampa il titolo ed esce. */
 const SMOKE = process.env.FC_CHAOS_SMOKE === "1";
+// Gli screenshot di sviluppo usano un profilo usa e getta: i dati veri non vengono mai toccati.
+if (process.env.FC_CHAOS_SHOTS) app.setPath("userData", path.join(process.env.FC_CHAOS_SHOTS, ".profilo"));
 
 /** I pulsanti nativi stanno sopra il contenuto: stesso colore di --background (globals.css). */
 const ALTEZZA_BARRA = 36;
@@ -30,7 +32,7 @@ const BARRA_TITOLO =
     ? { titleBarStyle: "hiddenInset", titleBarOverlay: { height: ALTEZZA_BARRA }, trafficLightPosition: { x: 14, y: 11 } }
     : {
         titleBarStyle: "hidden",
-        titleBarOverlay: { color: "#090d16", symbolColor: "#94a3b8", height: ALTEZZA_BARRA },
+        titleBarOverlay: { color: "#08090c", symbolColor: "#8a90a0", height: ALTEZZA_BARRA },
       };
 
 protocol.registerSchemesAsPrivileged([
@@ -88,7 +90,7 @@ function createWindow() {
     minHeight: 600,
     show: false,
     title: "FC Chaos",
-    backgroundColor: "#090D16",
+    backgroundColor: "#08090c",
     autoHideMenuBar: true,
     // Barra del titolo integrata nel tema scuro: i pulsanti nativi restano,
     // il renderer disegna la zona trascinabile (.app-titlebar).
@@ -131,9 +133,10 @@ function createWindow() {
       );
       console.log(`[smoke] titlebar=${barra}`);
       console.log(`[smoke] main=${JSON.stringify(html)}`);
-      if (process.env.FC_CHAOS_SCREENSHOT) {
-        const img = await mainWindow?.webContents.capturePage();
-        if (img) fs.writeFileSync(process.env.FC_CHAOS_SCREENSHOT, img.toPNG());
+      if (process.env.FC_CHAOS_SHOTS && mainWindow) {
+        await require("./dev-shots").salvaScreenshot(mainWindow, process.env.FC_CHAOS_SHOTS);
+        app.exit(0);
+        return;
       }
       // Navigazione client-side verso un'altra vista.
       const rosa = await mainWindow?.webContents.executeJavaScript(

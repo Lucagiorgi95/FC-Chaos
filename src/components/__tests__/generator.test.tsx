@@ -110,7 +110,7 @@ describe("GeneratorView", () => {
     const user = userEvent.setup();
     render(<GeneratorView durataRollMs={10} />);
     const card = await generaEdAttendi(user);
-    const testo = card.querySelector("p.mt-4")?.textContent;
+    const testo = card.querySelector("[data-slot=testo]")?.textContent;
     await user.click(screen.getByRole("button", { name: /accetta imprevisto/i }));
     const storico = attiva().storico;
     expect(storico).toHaveLength(1);

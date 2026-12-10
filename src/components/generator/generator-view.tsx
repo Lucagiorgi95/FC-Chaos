@@ -149,7 +149,7 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
         descrizione="Scegli una categoria e lascia decidere al caos. La gravità non si sceglie: più è grave, più è rara."
       />
 
-      <section aria-label="Filtro categoria" className="mb-4">
+      <section aria-label="Filtro categoria" className="mb-5">
         <Segmented
           ariaLabel="Categoria"
           value={filtro}
@@ -175,18 +175,39 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
         />
       </section>
 
-      {/* Probabilità effettive (solo informative) */}
-      <section aria-label="Probabilità di gravità" className="mb-6 rounded-xl border border-white/5 bg-card p-3">
-        <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          <span>Probabilità di gravità</span>
-          <span>{pool.length} imprevisti nel mazzo</span>
+      {/* Probabilità effettive (solo informative): tabellone a tre colonne + barra */}
+      <section aria-label="Probabilità di gravità" className="surface mb-6 rounded-2xl p-4 sm:p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="eyebrow text-muted-foreground">Probabilità di gravità</span>
+          <span className="eyebrow text-muted-foreground">
+            <span className="text-foreground tabular-nums">{pool.length}</span> imprevisti nel mazzo
+          </span>
         </div>
-        <div className="flex h-2.5 overflow-hidden rounded-full bg-white/5">
+        <ul className="mb-3 grid grid-cols-3 gap-2">
+          {GRAVITA.map((g) => (
+            <li
+              key={g}
+              className={cn("flex flex-col", prob[g] > 0 ? GRAVITA_META[g].testo : "text-muted-foreground/40")}
+            >
+              <span className="sr-only">
+                {g} {Math.round(prob[g] * 100)}%
+              </span>
+              <span aria-hidden className={cn("display text-4xl tabular-nums sm:text-5xl", prob[g] === 0 && "line-through")}>
+                {Math.round(prob[g] * 100)}
+                <span className="text-[0.55em] opacity-70">%</span>
+              </span>
+              <span aria-hidden className="eyebrow mt-1 opacity-80">
+                {g}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex h-1.5 gap-1 overflow-hidden rounded-full">
           {GRAVITA.map((g) =>
             prob[g] > 0 ? (
               <m.div
                 key={g}
-                className={GRAVITA_META[g].barra}
+                className={cn("rounded-full", GRAVITA_META[g].barra)}
                 initial={false}
                 animate={{ width: `${prob[g] * 100}%` }}
                 transition={{ type: "spring", stiffness: 200, damping: 30 }}
@@ -194,26 +215,19 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
             ) : null,
           )}
         </div>
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-          {GRAVITA.map((g) => (
-            <li key={g} className={cn("tabular-nums", prob[g] > 0 ? GRAVITA_META[g].testo : "text-muted-foreground/50 line-through")}>
-              {g} {Math.round(prob[g] * 100)}%
-            </li>
-          ))}
-        </ul>
       </section>
 
       {inArrivo.length > 0 && fase !== "rivelato" && (
         <section
           aria-label="Conseguenze in arrivo"
-          className="mb-5 rounded-xl border border-violet-500/40 bg-violet-500/10 p-3 shadow-[0_0_32px_-12px_rgb(139_92_246/0.6)]"
+          className="mb-6 rounded-2xl border border-violet-400/30 bg-violet-500/[0.07] p-4 shadow-[0_20px_60px_-30px_rgb(167_139_250/0.7)]"
         >
-          <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-violet-300">
+          <p className="eyebrow mb-3 flex items-center gap-2 text-violet-300">
             <Link2 className="size-3.5" aria-hidden /> Conseguenze in arrivo ({inArrivo.length})
           </p>
           <ul className="grid gap-2">
             {inArrivo.map((c) => (
-              <li key={c.id} className="flex items-center gap-3 rounded-lg bg-black/20 px-3 py-2">
+              <li key={c.id} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-black/25 px-3.5 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{titoli.get(c.imprevistoId)}</p>
                   <p className="truncate text-xs text-muted-foreground">Conseguenza di «{c.origineTitolo}»</p>
@@ -248,7 +262,7 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
               size="lg"
               onClick={genera}
               disabled={inCorso || pool.length === 0}
-              className="h-14 w-full gap-3 rounded-xl px-10 text-base font-black uppercase tracking-wider shadow-[0_0_40px_-8px_rgb(16_185_129/0.7)] sm:w-auto"
+              className="display h-14 w-full gap-3 rounded-xl px-12 text-2xl italic shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_12px_48px_-10px_var(--color-volt)] sm:w-auto"
             >
               <Dices className={cn("size-5", inCorso && "animate-spin")} />
               {inCorso ? "Estrazione…" : "Genera imprevisto"}

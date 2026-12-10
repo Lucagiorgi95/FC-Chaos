@@ -72,7 +72,7 @@ export function BackupMenu({ className, iconOnly = false }: { className?: string
         <DropdownMenuTrigger
           aria-label="Backup dei dati"
           className={cn(
-            "inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm text-muted-foreground transition-colors outline-none hover:bg-white/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+            "inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground transition-colors outline-none hover:bg-white/[0.05] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
             iconOnly && "size-9 justify-center px-0",
             className,
           )}

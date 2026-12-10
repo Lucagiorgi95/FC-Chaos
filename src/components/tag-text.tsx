@@ -5,8 +5,8 @@ import type { Tag } from "@/types";
 
 function classeTag(tag: Tag) {
   return isTagGiocatore(tag)
-    ? "bg-primary/15 text-primary ring-primary/30"
-    : "bg-amber-500/15 text-amber-300 ring-amber-500/30";
+    ? "bg-primary/10 text-primary ring-primary/30"
+    : "bg-amber-400/10 text-amber-300 ring-amber-400/30";
 }
 
 /** Descrizione "grezza" con i tag evidenziati come chip. */

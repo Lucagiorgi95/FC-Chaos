@@ -66,16 +66,16 @@ export function RosterView() {
         }
       />
 
-      <dl className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { k: "Giocatori", v: rosa.length },
           { k: "Disponibili", v: disponibili },
           { k: "OVR medio", v: mediaOvr || "–" },
           { k: `Under ${ETA_MAX_GIOVANE}`, v: u21 },
         ].map((s) => (
-          <div key={s.k} className="rounded-xl border border-white/5 bg-card px-4 py-3">
-            <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{s.k}</dt>
-            <dd className="mt-0.5 text-2xl font-black tabular-nums">{s.v}</dd>
+          <div key={s.k} className="surface rounded-2xl px-4 py-3.5">
+            <dt className="eyebrow text-muted-foreground">{s.k}</dt>
+            <dd className="display mt-1.5 text-4xl tabular-nums">{s.v}</dd>
           </div>
         ))}
       </dl>
@@ -105,15 +105,15 @@ export function RosterView() {
             </Button>
           </div>
 
-          <ul className="divide-y divide-white/5 overflow-hidden rounded-xl border border-white/5 bg-card">
+          <ul className="surface divide-y divide-white/[0.05] overflow-hidden rounded-2xl">
             {visibili.map((g) => (
               <li
                 key={g.id}
-                className={cn("flex items-center gap-3 px-3 py-2.5 sm:px-4", !g.disponibile && "opacity-55")}
+                className={cn("flex items-center gap-3.5 px-3 py-3 transition-colors hover:bg-white/[0.02] sm:px-5", !g.disponibile && "opacity-50")}
               >
                 <RuoloBadge ruolo={g.ruolo} />
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 truncate font-semibold">
+                  <p className="flex items-center gap-1.5 truncate text-[15px] font-semibold">
                     <span className="truncate">{g.nome}</span>
                     {idTitolari.has(g.id) && (
                       <Star className="size-3.5 shrink-0 fill-primary text-primary" aria-label="Tra i primi 11" />
@@ -125,7 +125,19 @@ export function RosterView() {
                     {!g.disponibile && <span className="ml-1.5 text-red-400">Indisponibile</span>}
                   </p>
                 </div>
-                <span className="w-9 text-right text-lg font-black tabular-nums">{g.overall}</span>
+                <span
+                  className={cn(
+                    "display grid h-9 w-12 place-items-center rounded-lg text-2xl tabular-nums ring-1 ring-inset",
+                    g.overall >= 85
+                      ? "bg-primary/12 text-primary ring-primary/30"
+                      : g.overall >= 75
+                        ? "bg-white/[0.06] text-foreground ring-white/10"
+                        : "bg-white/[0.03] text-muted-foreground ring-white/[0.06]",
+                  )}
+                  title="Overall"
+                >
+                  {g.overall}
+                </span>
                 <Switch
                   checked={g.disponibile}
                   onCheckedChange={() => azioni.toggleDisponibile(g.id)}

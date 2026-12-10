@@ -78,17 +78,18 @@ export function EventsView() {
         }
       />
 
-      <div className="mb-4 grid grid-cols-3 gap-2">
+      <div className="mb-6 grid grid-cols-3 gap-3">
         {conteggio.map(({ g, n }) => (
-          <div key={g} className={cn("rounded-xl border bg-card px-3 py-2.5", GRAVITA_META[g].bordo)}>
-            <p className={cn("text-[11px] font-bold uppercase tracking-wider", GRAVITA_META[g].testo)}>{g}</p>
-            <p className="text-2xl font-black tabular-nums">{n}</p>
+          <div key={g} className="surface relative overflow-hidden rounded-2xl px-4 py-3.5">
+            <span className={cn("absolute inset-x-0 top-0 h-[2px]", GRAVITA_META[g].barra)} aria-hidden />
+            <p className={cn("eyebrow", GRAVITA_META[g].testo)}>{g}</p>
+            <p className="display mt-1.5 text-4xl tabular-nums">{n}</p>
           </div>
         ))}
       </div>
 
       <Segmented
-        className="mb-4"
+        className="mb-5"
         ariaLabel="Filtra per categoria"
         value={filtro}
         onChange={setFiltro}
@@ -115,26 +116,26 @@ export function EventsView() {
             <li
               key={imp.id}
               className={cn(
-                "group relative flex flex-col overflow-hidden rounded-xl border border-white/5 bg-card p-4 pl-5",
+                "surface group relative flex flex-col overflow-hidden rounded-2xl p-5 pl-6 transition-colors hover:border-white/[0.12]",
               )}
             >
-              <span className={cn("absolute inset-y-0 left-0 w-1", GRAVITA_META[imp.gravita].barra)} aria-hidden />
-              <div className="mb-2 flex flex-wrap items-center gap-1.5">
+              <span className={cn("absolute inset-y-0 left-0 w-[3px]", GRAVITA_META[imp.gravita].barra)} aria-hidden />
+              <div className="mb-3 flex flex-wrap items-center gap-1.5">
                 <GravitaBadge gravita={imp.gravita} />
                 <CategoriaBadge categoria={imp.categoria} />
                 {imp.soloSeguito && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-300 ring-1 ring-violet-500/30">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-violet-400/10 px-2 py-0.5 text-[11px] font-semibold text-violet-300 ring-1 ring-inset ring-violet-400/30">
                     <Workflow className="size-3" aria-hidden /> Solo seguito
                   </span>
                 )}
                 {imp.pacchetto && trovaPacchetto(imp.pacchetto) && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-slate-300 ring-1 ring-white/10">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-white/[0.04] px-2 py-0.5 text-[11px] font-semibold text-foreground/75 ring-1 ring-inset ring-white/[0.08]">
                     <Package className="size-3" aria-hidden /> {trovaPacchetto(imp.pacchetto)!.nome}
                   </span>
                 )}
               </div>
-              <h3 className="font-bold leading-snug">{imp.titolo}</h3>
-              <p className="mt-1 flex-1 text-sm leading-relaxed text-muted-foreground">
+              <h3 className="display text-[1.65rem] italic">{imp.titolo}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                 <DescrizioneConTag testo={imp.descrizione} />
               </p>
               {imp.seguito && (
@@ -147,7 +148,7 @@ export function EventsView() {
                   </span>
                 </p>
               )}
-              <div className="mt-3 flex justify-end gap-1">
+              <div className="mt-4 flex justify-end gap-1 border-t border-white/[0.05] pt-3">
                 <Button variant="ghost" size="sm" onClick={() => setModale({ tipo: "modifica", imprevisto: imp })}>
                   <Pencil /> Modifica
                 </Button>

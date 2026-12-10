@@ -35,14 +35,17 @@ export const SlotReel = memo(function SlotReel({ attivo, pool }: { attivo: boole
   return (
     <div
       className={cn(
-        "pitch-glow relative mb-6 flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10",
-        attivo && "border-primary/40",
+        "stage relative mb-7 flex h-56 w-full items-center justify-center overflow-hidden rounded-2xl border border-border transition-[border-color,box-shadow] duration-300",
+        attivo && "border-primary/40 shadow-[0_0_80px_-30px_var(--color-volt)]",
       )}
       // Il rullo cambia ogni 85 ms: niente annunci ai lettori di schermo, solo lo stato.
       aria-busy={attivo}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#090d16] to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#090d16] to-transparent" />
+      {/* Linea di metà campo e cerchio centrale, appena accennati */}
+      <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-white/[0.04]" aria-hidden />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 size-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.04]" aria-hidden />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-[#0d0f15] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#0a0b0f] to-transparent" />
       <AnimatePresence mode="popLayout" initial={false}>
         {mostra ? (
           <m.div
@@ -54,20 +57,22 @@ export const SlotReel = memo(function SlotReel({ attivo, pool }: { attivo: boole
             transition={{ duration: 0.08 }}
             className="px-6 text-center will-change-transform"
           >
-            <p className={cn("text-xs font-black uppercase tracking-[0.2em]", GRAVITA_META[voce.imp.gravita].testo)}>
+            <p className={cn("eyebrow", GRAVITA_META[voce.imp.gravita].testo)}>
               {voce.imp.categoria}
             </p>
-            <p className="mt-1 text-xl font-black uppercase italic tracking-tight sm:text-2xl">{voce.imp.titolo}</p>
+            <p className="display mt-2 text-4xl italic sm:text-5xl">{voce.imp.titolo}</p>
           </m.div>
         ) : (
           <m.div
             key="idle"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="flex flex-col items-center gap-2 px-6 text-center text-muted-foreground"
+            className="relative flex flex-col items-center gap-3 px-6 text-center text-muted-foreground"
           >
-            <Zap className="size-8 text-primary" aria-hidden />
-            <p className="text-sm">{attivo ? "Estrazione in corso…" : "Premi il pulsante per estrarre il prossimo imprevisto."}</p>
+            <span className="grid size-12 place-items-center rounded-full bg-primary/10 ring-1 ring-primary/30 shadow-[0_0_40px_-8px_var(--color-volt)]">
+              <Zap className="size-5 fill-primary text-primary" aria-hidden />
+            </span>
+            <p className="max-w-xs text-sm">{attivo ? "Estrazione in corso…" : "Premi il pulsante per estrarre il prossimo imprevisto."}</p>
           </m.div>
         )}
       </AnimatePresence>

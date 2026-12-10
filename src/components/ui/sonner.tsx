@@ -34,8 +34,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
         } as React.CSSProperties
       }
       toastOptions={{
+        // Neutre, con l'icona colorata per tipo e l'azione in "volt".
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast !rounded-xl !shadow-[0_16px_48px_-12px_rgb(0_0_0/0.8)]",
+          success: "[&_[data-icon]]:text-primary",
+          error: "[&_[data-icon]]:text-[#ff7a86]",
+          warning: "[&_[data-icon]]:text-amber-300",
+          info: "[&_[data-icon]]:text-sky-300",
+          actionButton: "!bg-primary !font-semibold !text-primary-foreground",
         },
       }}
       {...props}

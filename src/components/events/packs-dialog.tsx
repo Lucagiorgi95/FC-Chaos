@@ -62,10 +62,10 @@ function SchedaPacchetto({ pacchetto: p }: { pacchetto: PacchettoTema }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="flex items-center gap-2 text-lg font-black">
+          <h3 className="display flex items-center gap-2 text-2xl italic">
             {p.nome}
             {stato === "installato" && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+              <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary ring-1 ring-inset ring-primary/25">
                 <Check className="size-3" aria-hidden /> Installato
               </span>
             )}
@@ -75,7 +75,7 @@ function SchedaPacchetto({ pacchetto: p }: { pacchetto: PacchettoTema }) {
               </span>
             )}
           </h3>
-          <p className="mt-1 text-sm text-slate-300">{p.descrizione}</p>
+          <p className="mt-1 text-sm text-foreground/75">{p.descrizione}</p>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <span>{totale} imprevisti</span>
             {GRAVITA.map((g) => (

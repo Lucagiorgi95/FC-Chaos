@@ -14,7 +14,7 @@ interface SegmentedProps<T extends string> {
 /** Gruppo di pulsanti a scelta singola (radio group accessibile). */
 export function Segmented<T extends string>({ value, onChange, opzioni, ariaLabel, className }: SegmentedProps<T>) {
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className={cn("flex flex-wrap gap-1.5", className)}>
+    <div role="radiogroup" aria-label={ariaLabel} className={cn("inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-border bg-white/[0.02] p-1", className)}>
       {opzioni.map((o) => {
         const attivo = o.valore === value;
         return (
@@ -25,10 +25,10 @@ export function Segmented<T extends string>({ value, onChange, opzioni, ariaLabe
             aria-checked={attivo}
             onClick={() => onChange(o.valore)}
             className={cn(
-              "rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "rounded-lg px-3 py-1.5 text-sm font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
               attivo
-                ? (o.classeAttiva ?? "border-primary/50 bg-primary/15 text-primary")
-                : "border-white/10 bg-white/[0.03] text-muted-foreground hover:bg-white/10 hover:text-foreground",
+                ? (o.classeAttiva ?? "bg-white/[0.09] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.5)] [&_svg]:text-primary")
+                : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
             )}
           >
             {o.label}

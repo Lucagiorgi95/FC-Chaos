@@ -6,7 +6,7 @@ export function GravitaBadge({ gravita, className }: { gravita: Gravita; classNa
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider",
+        "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em]",
         GRAVITA_META[gravita].badge,
         className,
       )}
@@ -22,7 +22,7 @@ export function CategoriaBadge({ categoria, className }: { categoria: Categoria;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md bg-white/5 px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-white/10",
+        "inline-flex items-center gap-1.5 rounded-md bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-inset ring-white/[0.08]",
         className,
       )}
     >
@@ -37,7 +37,7 @@ export function RuoloBadge({ ruolo }: { ruolo: Ruolo }) {
     <span
       title={RUOLO_META[ruolo].nome}
       className={cn(
-        "inline-flex w-10 justify-center rounded px-1.5 py-0.5 font-mono text-[11px] font-bold",
+        "display inline-flex w-11 justify-center rounded-md py-1 text-[13px] tracking-wider ring-1 ring-inset",
         RUOLO_META[ruolo].classe,
       )}
     >

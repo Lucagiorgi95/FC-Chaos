@@ -45,18 +45,23 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
       }
       exit={{ opacity: 0, y: -12, scale: 0.98 }}
       transition={{ type: "spring", stiffness: 260, damping: 22, x: { duration: 0.5, delay: 0.25 } }}
-      className={cn("overflow-hidden rounded-2xl border-2 bg-card", meta.bordo, meta.glow)}
+      className={cn("relative overflow-hidden rounded-2xl border bg-card", meta.bordo, meta.glow)}
     >
       {/* Ticker */}
-      <div className={cn("relative flex items-center overflow-hidden text-xs font-black uppercase tracking-[0.18em]", meta.barra)}>
-        <span className="z-10 flex shrink-0 items-center gap-2 bg-black/25 px-3 py-2 text-white">
+      <div className="relative flex items-center overflow-hidden border-b border-white/[0.06] bg-black/50">
+        <span
+          className={cn(
+            "slant display z-10 flex shrink-0 items-center gap-2 py-2 pr-6 pl-4 text-[15px] italic tracking-[0.06em] text-black",
+            meta.barra,
+          )}
+        >
           <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" />
-            <span className="relative inline-flex size-2 rounded-full bg-white" />
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-black/60 opacity-75" />
+            <span className="relative inline-flex size-2 rounded-full bg-black/80" />
           </span>
           {ETICHETTA_TICKER[imprevisto.gravita]}
         </span>
-        <div className="relative flex-1 overflow-hidden py-2 text-black/80">
+        <div className="display relative flex-1 overflow-hidden py-2 text-[13px] tracking-[0.14em] text-white/55">
           <m.div
             className="flex w-max gap-8 whitespace-nowrap pl-4"
             animate={riduci ? undefined : { x: ["0%", "-50%"] }}
@@ -79,8 +84,13 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
         </div>
       </div>
 
-      <div className="broadcast-stripes relative p-5 sm:p-7">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className="broadcast-stripes relative p-6 sm:p-8">
+        {/* Bagliore del colore di gravità */}
+        <div
+          aria-hidden
+          className={cn("pointer-events-none absolute -top-24 -left-24 size-72 rounded-full opacity-[0.12] blur-3xl", meta.barra)}
+        />
+        <div className="relative mb-4 flex flex-wrap items-center gap-2">
           <GravitaBadge gravita={imprevisto.gravita} />
           <CategoriaBadge categoria={imprevisto.categoria} />
           {origine && (
@@ -90,11 +100,11 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
           )}
         </div>
 
-        <h2 className="text-2xl font-black uppercase italic leading-tight tracking-tight sm:text-3xl">
+        <h2 className="display relative text-4xl italic sm:text-[3.4rem]">
           {imprevisto.titolo}
         </h2>
 
-        <p className="mt-4 text-base leading-relaxed text-slate-200 sm:text-lg">
+        <p data-slot="testo" className="relative mt-5 max-w-3xl text-base leading-relaxed text-foreground/85 sm:text-[1.15rem]">
           {segmenti.map((s, i) =>
             s.tipo === "testo" ? (
               <Fragment key={i}>{s.valore}</Fragment>
@@ -107,10 +117,10 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ delay: riduci ? 0 : 0.15 + i * 0.05, type: "spring", stiffness: 400, damping: 20 }}
                 className={cn(
-                  "inline-block rounded-md px-1.5 py-0.5 font-extrabold ring-1 ring-inset",
+                  "inline-block rounded-md px-1.5 py-px font-bold ring-1 ring-inset",
                   isTagGiocatore(s.tag)
-                    ? "bg-primary/20 text-emerald-300 ring-primary/40"
-                    : "bg-amber-500/20 text-amber-300 ring-amber-500/40",
+                    ? "bg-primary/12 text-primary ring-primary/35"
+                    : "bg-amber-400/12 text-amber-300 ring-amber-400/35",
                 )}
               >
                 {s.valore}
@@ -120,7 +130,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
         </p>
 
         {avvisi.length > 0 && (
-          <ul className="mt-4 space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-300">
+          <ul className="relative mt-5 space-y-1 rounded-xl border border-amber-400/25 bg-amber-400/[0.07] p-3 text-sm text-amber-300">
             {avvisi.map((a) => (
               <li key={a} className="flex gap-2">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -131,7 +141,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
         )}
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-white/5 bg-black/20 p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2 border-t border-white/[0.06] bg-black/30 px-4 py-3.5 sm:flex-row sm:items-center sm:px-6">
         {haTagGiocatore && (
           <Button variant="outline" size="lg" onClick={onRisorteggia} className="sm:mr-auto">
             <Shuffle /> Risorteggia giocatore
@@ -141,7 +151,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
           <Button variant="ghost" size="lg" onClick={onScarta}>
             <X /> Scarta
           </Button>
-          <Button size="lg" onClick={onAccetta} className="font-bold">
+          <Button size="lg" onClick={onAccetta} className="px-5">
             <Check /> Accetta imprevisto
           </Button>
         </div>
