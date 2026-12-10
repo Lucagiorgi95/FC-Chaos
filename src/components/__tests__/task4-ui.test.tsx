@@ -94,7 +94,7 @@ describe("RosterView", () => {
     const user = userEvent.setup();
     render(<RosterView />);
     await user.click(screen.getByRole("radio", { name: "POR" }));
-    const lista = screen.getAllByRole("listitem");
+    const lista = within(screen.getByRole("list", { name: "Giocatori" })).getAllByRole("listitem");
     for (const li of lista) expect(within(li).getByText("POR")).toBeInTheDocument();
   });
 

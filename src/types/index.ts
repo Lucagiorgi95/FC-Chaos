@@ -150,9 +150,15 @@ export interface ConseguenzaInArrivo {
   creataIl: string;
 }
 
+/** Campionato in cui gioca il club: decide le stelle dello staff ammesse. */
+export const CAMPIONATI = ["Serie A", "Serie B", "Serie C", "Serie D"] as const;
+export type Campionato = (typeof CAMPIONATI)[number];
+
 export interface Carriera {
   id: string;
   nome: string;
+  /** Assente nelle carriere create prima delle regole staff (vale Serie A). */
+  campionato?: Campionato;
   rosa: Giocatore[];
   storico: VoceStorico[];
   /** Conseguenze sbloccate dalle catene e non ancora rivelate. */

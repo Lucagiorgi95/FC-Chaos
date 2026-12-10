@@ -18,6 +18,7 @@ import {
 } from "@/lib/validation";
 import type {
   BackupFile,
+  Campionato,
   Carriera,
   ConseguenzaInArrivo,
   Giocatore,
@@ -49,6 +50,8 @@ export interface ChaosActions {
   /** Non elimina l'ultima carriera rimasta: restituisce false. */
   eliminaCarriera: (id: string) => boolean;
   selezionaCarriera: (id: string) => void;
+  /** Campionato della carriera attiva (regole su osservatori e preparatori). */
+  impostaCampionato: (campionato: Campionato) => void;
 
   // Rosa (carriera attiva)
   aggiungiGiocatore: (g: NuovoGiocatore) => Giocatore;
@@ -169,6 +172,8 @@ export const useChaosStore = create<ChaosState>()(
       selezionaCarriera: (id) => {
         if (get().carriere.some((c) => c.id === id)) set({ carrieraAttivaId: id });
       },
+
+      impostaCampionato: (campionato) => set((s) => suCarrieraAttiva(s, (c) => ({ ...c, campionato }))),
 
       // --- Rosa ------------------------------------------------------------
       aggiungiGiocatore: (g) => get().aggiungiGiocatori([g])[0],

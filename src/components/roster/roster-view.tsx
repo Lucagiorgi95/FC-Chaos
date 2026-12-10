@@ -11,6 +11,7 @@ import { EmptyState, PageHeader } from "@/components/page-header";
 import { Segmented } from "@/components/segmented";
 import { PlayerFormDialog } from "@/components/roster/player-form-dialog";
 import { BulkImportDialog } from "@/components/roster/bulk-import-dialog";
+import { StaffRules } from "@/components/roster/staff-rules";
 import { useCarrieraAttiva, useChaosStore } from "@/store/useChaosStore";
 import { ETA_MAX_GIOVANE, titolari } from "@/lib/chaos-engine";
 import { cn } from "@/lib/utils";
@@ -80,6 +81,8 @@ export function RosterView() {
         ))}
       </dl>
 
+      <StaffRules />
+
       {rosa.length === 0 ? (
         <EmptyState
           icona={<Users className="size-5" />}
@@ -105,7 +108,7 @@ export function RosterView() {
             </Button>
           </div>
 
-          <ul className="surface divide-y divide-white/[0.05] overflow-hidden rounded-2xl">
+          <ul aria-label="Giocatori" className="surface divide-y divide-white/[0.05] overflow-hidden rounded-2xl">
             {visibili.map((g) => (
               <li
                 key={g.id}

@@ -4,6 +4,7 @@
  */
 import {
   ATTIVAZIONI,
+  CAMPIONATI,
   CATEGORIE,
   GRAVITA,
   RUOLI,
@@ -122,7 +123,9 @@ export function isCarriera(v: unknown): v is Carriera {
     Array.isArray(v.storico) &&
     v.storico.every(isVoceStorico) &&
     // Assente nei dati creati prima delle catene di eventi.
-    (v.inArrivo === undefined || (Array.isArray(v.inArrivo) && v.inArrivo.every(isConseguenza)))
+    (v.inArrivo === undefined || (Array.isArray(v.inArrivo) && v.inArrivo.every(isConseguenza))) &&
+    // Assente nei dati creati prima delle regole staff.
+    (v.campionato === undefined || (CAMPIONATI as readonly unknown[]).includes(v.campionato))
   );
 }
 
