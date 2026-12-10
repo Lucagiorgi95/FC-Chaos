@@ -41,15 +41,17 @@ function chiave(s: string): string {
 const ALIAS_CATEGORIA: Record<string, Categoria> = {
   calciomercato: "Calciomercato",
   mercato: "Calciomercato",
-  "pre partita": "Pre-Partita",
-  prepartita: "Pre-Partita",
-  partita: "Pre-Partita",
+  "partita e spogliatoio": "Partita & Spogliatoio",
+  "spogliatoio e partita": "Partita & Spogliatoio",
+  "pre partita": "Partita & Spogliatoio",
+  prepartita: "Partita & Spogliatoio",
+  partita: "Partita & Spogliatoio",
   "societa e finanze": "Società & Finanze",
   societa: "Società & Finanze",
   finanze: "Società & Finanze",
-  "spogliatoio e infortuni": "Spogliatoio & Infortuni",
-  spogliatoio: "Spogliatoio & Infortuni",
-  infortuni: "Spogliatoio & Infortuni",
+  "spogliatoio e infortuni": "Partita & Spogliatoio",
+  spogliatoio: "Partita & Spogliatoio",
+  infortuni: "Partita & Spogliatoio",
 };
 
 const ALIAS_GRAVITA: Record<string, Gravita> = {
@@ -288,7 +290,7 @@ export const ESEMPI_MODELLO: readonly NuovoImprevisto[] = [
   {
     titolo: "Febbre prima del match",
     descrizione: "{GIOCATORE} si sveglia con la febbre: non può essere convocato per la prossima partita.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   {
@@ -300,7 +302,7 @@ export const ESEMPI_MODELLO: readonly NuovoImprevisto[] = [
   {
     titolo: "Il giovane scalpita",
     descrizione: "{GIOVANE} chiede spazio, altrimenti chiederà la cessione: deve giocare almeno 30 minuti nelle prossime {PARTITE} partite.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
 ];

@@ -36,19 +36,19 @@ const NEOPROMOSSA = crea("neopromossa", {
   1: {
     titolo: "Il vivaio prima di tutto",
     descrizione: "Il presidente vuole valorizzare i ragazzi: {GIOVANE} deve partire titolare nella prossima partita.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   2: {
     titolo: "Trasferta infinita",
     descrizione: "Nove ore di pullman per la prossima trasferta: schiera almeno 3 titolari diversi rispetto alla partita precedente.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   3: {
     titolo: "L'idolo della curva",
     descrizione: "{GIOCATORE} è diventato il beniamino dei tifosi: non puoi venderlo fino a fine stagione.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   4: {
@@ -80,14 +80,14 @@ const NEOPROMOSSA = crea("neopromossa", {
   8: {
     titolo: "Spogliatoio diviso",
     descrizione: "{GIOCATORE} e {GIOCATORE} non si parlano più: per {PARTITE} partite non possono essere titolari insieme.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Media",
     seguito: { n: 9, attivazione: "completamento", probabilita: 40 },
   },
   9: {
     titolo: "Il leader pretende spazio",
     descrizione: "Dopo le tensioni {GIOCATORE} vuole sentirsi centrale: deve partire titolare nelle prossime {PARTITE} partite.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Media",
     soloSeguito: true,
   },
@@ -100,7 +100,7 @@ const NEOPROMOSSA = crea("neopromossa", {
   11: {
     titolo: "Crociato rotto",
     descrizione: "{TITOLARE} si rompe il crociato in allenamento: è indisponibile fino alla prossima finestra di mercato.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Catastrofica",
   },
 });
@@ -109,19 +109,19 @@ const BIG_EUROPEA = crea("big-europea", {
   1: {
     titolo: "Turnover obbligato",
     descrizione: "Tre competizioni in un mese: {TITOLARE} riposa nella prossima partita di campionato.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   2: {
     titolo: "Conferenza stampa infuocata",
     descrizione: "Le tue parole sull'arbitro ti costano la squalifica: nella prossima partita niente cambi tattici durante il match.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   3: {
     titolo: "Chat finita sui giornali",
     descrizione: "Una conversazione privata dello spogliatoio diventa pubblica: {GIOCATORE} è escluso dai convocati per la prossima partita.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   4: {
@@ -133,7 +133,7 @@ const BIG_EUROPEA = crea("big-europea", {
   5: {
     titolo: "Il talento che incanta",
     descrizione: "All'allenamento a porte aperte {GIOVANE} fa impazzire 20.000 tifosi: deve entrare in campo nella prossima partita.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   6: {
@@ -152,7 +152,7 @@ const BIG_EUROPEA = crea("big-europea", {
   8: {
     titolo: "Il rinnovo fa scuola",
     descrizione: "Dopo l'aumento a {GIOCATORE}, anche {TITOLARE} vuole il 15% in più: accontentalo o resta in panchina per {PARTITE} partite.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Media",
     soloSeguito: true,
   },
@@ -182,19 +182,19 @@ const CLUB_IN_CRISI = crea("club-in-crisi", {
   1: {
     titolo: "Centro sportivo chiuso",
     descrizione: "Utenze staccate per debiti, ci si allena al parco: nella prossima partita {GIOCATORE} gioca fuori ruolo.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   2: {
     titolo: "Riconquistare il pubblico",
     descrizione: "Striscioni contro la proprietà: nella prossima partita in casa {GIOVANE} parte titolare.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   3: {
     titolo: "Staff medico ridotto",
     descrizione: "Senza fisioterapisti il fastidio di {GIOCATORE} peggiora: salta la prossima partita.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   4: {
@@ -213,7 +213,7 @@ const CLUB_IN_CRISI = crea("club-in-crisi", {
   6: {
     titolo: "Sciopero dei senatori",
     descrizione: "Senza stipendio {GIOCATORE} si rifiuta di giocare: fuori dai convocati per {PARTITE} partite.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Media",
     soloSeguito: true,
   },
@@ -232,7 +232,7 @@ const CLUB_IN_CRISI = crea("club-in-crisi", {
   9: {
     titolo: "Il capitano contro la società",
     descrizione: "{TITOLARE} attacca la proprietà in un'intervista: gli viene tolta la fascia da capitano per {PARTITE} partite.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Media",
     seguito: { n: 10, attivazione: "accettazione", probabilita: 35 },
   },

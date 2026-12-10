@@ -31,13 +31,13 @@ export const IMPREVISTI_DEFAULT: readonly Imprevisto[] = [
     categoria: "Calciomercato",
     gravita: "Catastrofica",
   },
-  // --- Pre-Partita ---------------------------------------------------------
+  // --- Partita & Spogliatoio ---------------------------------------------
   {
     id: "seed-04",
     titolo: "Intossicazione alimentare",
     descrizione:
       "La cena di squadra è andata storta: {GIOCATORE} non può essere convocato per la prossima partita.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   {
@@ -45,7 +45,7 @@ export const IMPREVISTI_DEFAULT: readonly Imprevisto[] = [
     titolo: "Il presidente vuole i giovani",
     descrizione:
       "La proprietà chiede spazio al vivaio: {GIOVANE} deve partire titolare nelle prossime {PARTITE} partite.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   {
@@ -53,7 +53,7 @@ export const IMPREVISTI_DEFAULT: readonly Imprevisto[] = [
     titolo: "Ritardo alla rifinitura",
     descrizione:
       "{TITOLARE} arriva in ritardo all'ultimo allenamento: parte dalla panchina nelle prossime {PARTITE} partite.",
-    categoria: "Pre-Partita",
+    categoria: "Partita & Spogliatoio",
     gravita: "Media",
   },
   // --- Società & Finanze ---------------------------------------------------
@@ -81,13 +81,13 @@ export const IMPREVISTI_DEFAULT: readonly Imprevisto[] = [
     categoria: "Società & Finanze",
     gravita: "Catastrofica",
   },
-  // --- Spogliatoio & Infortuni ---------------------------------------------
+  // --- Partita & Spogliatoio (spogliatoio & infortuni) -------------------
   {
     id: "seed-10",
     titolo: "Affaticamento muscolare",
     descrizione:
       "Lo staff medico è preoccupato per {GIOCATORE}: deve uscire entro il 60' nelle prossime {PARTITE} partite.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   {
@@ -95,7 +95,7 @@ export const IMPREVISTI_DEFAULT: readonly Imprevisto[] = [
     titolo: "Lite nello spogliatoio",
     descrizione:
       "{GIOCATORE} e {GIOCATORE} sono venuti alle mani dopo l'allenamento: non possono partire titolari insieme nella prossima partita.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
   {
@@ -103,7 +103,7 @@ export const IMPREVISTI_DEFAULT: readonly Imprevisto[] = [
     titolo: "Stiramento in allenamento",
     descrizione:
       "{TITOLARE} si ferma durante la partitella: è fuori per {PARTITE} partite. Segnalo come indisponibile in rosa.",
-    categoria: "Spogliatoio & Infortuni",
+    categoria: "Partita & Spogliatoio",
     gravita: "Media",
   },
 ];

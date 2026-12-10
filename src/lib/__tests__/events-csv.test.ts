@@ -47,9 +47,9 @@ describe("parseCsv", () => {
 describe("alias categoria / gravità", () => {
   it("accetta forme abbreviate, maiuscole e senza accenti", () => {
     expect(parseCategoria("MERCATO")).toBe("Calciomercato");
-    expect(parseCategoria("pre partita")).toBe("Pre-Partita");
+    expect(parseCategoria("pre partita")).toBe("Partita & Spogliatoio");
     expect(parseCategoria("Societa e Finanze")).toBe("Società & Finanze");
-    expect(parseCategoria("spogliatoio")).toBe("Spogliatoio & Infortuni");
+    expect(parseCategoria("spogliatoio")).toBe("Partita & Spogliatoio");
     expect(parseGravita("CATASTROFICA")).toBe("Catastrofica");
     expect(parseGravita("rara")).toBe("Media");
     expect(parseCategoria("boh")).toBeNull();
@@ -59,11 +59,11 @@ describe("alias categoria / gravità", () => {
 
 describe("parseCsvImprevisti", () => {
   it("importa il modello e riconosce l'intestazione con accenti e in qualsiasi ordine", () => {
-    const csv = "Gravità;Titolo;Categoria;Descrizione\nBassa;Ritardo;Pre-Partita;{GIOCATORE} arriva tardi\n";
+    const csv = "Gravità;Titolo;Categoria;Descrizione\nBassa;Ritardo;Partita & Spogliatoio;{GIOCATORE} arriva tardi\n";
     const r = parseCsvImprevisti(csv);
     expect(r.errori).toEqual([]);
     expect(r.imprevisti).toEqual([
-      { titolo: "Ritardo", descrizione: "{GIOCATORE} arriva tardi", categoria: "Pre-Partita", gravita: "Bassa" },
+      { titolo: "Ritardo", descrizione: "{GIOCATORE} arriva tardi", categoria: "Partita & Spogliatoio", gravita: "Bassa" },
     ]);
   });
 
@@ -93,8 +93,8 @@ describe("parseCsvImprevisti", () => {
     const seed = IMPREVISTI_DEFAULT[0];
     const csv = imprevistiToCsv([
       { ...seed, titolo: seed.titolo.toUpperCase() },
-      { titolo: "Nuovo", descrizione: "x", categoria: "Pre-Partita", gravita: "Bassa" },
-      { titolo: "Nuovo", descrizione: "x", categoria: "Pre-Partita", gravita: "Bassa" },
+      { titolo: "Nuovo", descrizione: "x", categoria: "Partita & Spogliatoio", gravita: "Bassa" },
+      { titolo: "Nuovo", descrizione: "x", categoria: "Partita & Spogliatoio", gravita: "Bassa" },
     ]);
     const r = parseCsvImprevisti(csv, IMPREVISTI_DEFAULT);
     expect(r.imprevisti.map((i) => i.titolo)).toEqual(["Nuovo"]);

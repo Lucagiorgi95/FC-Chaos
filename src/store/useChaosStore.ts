@@ -9,6 +9,7 @@ import { trovaPacchetto } from "@/lib/packs";
 import {
   clampInt,
   ETA_MAX,
+  migraCategorie,
   ETA_MIN,
   normalizzaCarriera,
   OVERALL_MAX,
@@ -345,13 +346,15 @@ export const useChaosStore = create<ChaosState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 2,
+      version: 3,
       // v1 → v2: le carriere ricevono la coda `inArrivo` (catene di eventi).
+      // v2 → v3: "Pre-Partita" e "Spogliatoio & Infortuni" diventano "Partita & Spogliatoio".
       migrate: (persisted, version) => {
-        const dati = persisted as ChaosData;
+        let dati = persisted as ChaosData;
         if (version < 2 && Array.isArray(dati?.carriere)) {
-          return { ...dati, carriere: dati.carriere.map(normalizzaCarriera) };
+          dati = { ...dati, carriere: dati.carriere.map(normalizzaCarriera) };
         }
+        if (version < 3) dati = migraCategorie(dati);
         return dati;
       },
       storage: createJSONStorage(() => localStorage),

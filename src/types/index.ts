@@ -31,11 +31,16 @@ export type NuovoGiocatore = Omit<Giocatore, "id" | "disponibile"> & {
 
 export const CATEGORIE = [
   "Calciomercato",
-  "Pre-Partita",
+  "Partita & Spogliatoio",
   "Società & Finanze",
-  "Spogliatoio & Infortuni",
 ] as const;
 export type Categoria = (typeof CATEGORIE)[number];
+
+/** Categorie delle versioni precedenti, confluite in quelle attuali. */
+export const CATEGORIE_LEGACY: Readonly<Record<string, Categoria>> = {
+  "Pre-Partita": "Partita & Spogliatoio",
+  "Spogliatoio & Infortuni": "Partita & Spogliatoio",
+};
 
 /** Valore del filtro del Generatore: una categoria oppure tutte. */
 export type FiltroCategoria = Categoria | "Tutte";

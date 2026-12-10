@@ -1,6 +1,6 @@
 # FC Chaos
 
-App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei videogiochi di calcio: calciomercato, pre-partita, società & finanze, spogliatoio & infortuni.
+App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei videogiochi di calcio: calciomercato, partita & spogliatoio, società & finanze.
 
 ## Funzionalità
 
@@ -11,7 +11,7 @@ App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei v
   - lo stipendio massimo per singolo giocatore: **Serie A nessun limite · Serie B 15.000 € · Serie C 5.000 € · Serie D 1.500 €** a settimana;
   - le cifre degli imprevisti (`{CIFRA_M}`, `{STIPENDIO}`), calibrate sull'importanza del campionato.
 - **Imprevisti**: editor con pulsanti rapidi per i tag dinamici e anteprima. **Import da CSV** con anteprima, errori per riga e duplicati saltati; export del catalogo in CSV.
-- **Generatore**: filtro solo per categoria. La gravità viene estratta con pesi **Bassa 65 · Media 27 · Catastrofica 8**, normalizzati sulle gravità presenti nella categoria. Card "Breaking News" con animazione slot, tag risolti evidenziati, *Risorteggia giocatore*, *Accetta* e *Scarta*.
+- **Generatore**: filtro solo per categoria. La gravità viene estratta con pesi **Bassa 65 · Media 27 · Catastrofica 8**, normalizzati sulle gravità presenti nella categoria. Card "Breaking News" con animazione slot, tag risolti evidenziati, *Risorteggia giocatore*, *Accetta* e *Scarta*. Un imprevisto accettato esce dal mazzo finché il suo vincolo è *In Corso*: torna estraibile solo dopo averlo segnato come *Completato* nello storico.
 - **Pacchetti a tema**: in **Imprevisti → Pacchetti** puoi installare con un clic *Neopromossa*, *Big europea* e *Club in crisi* (11 imprevisti ciascuno, con catene già collegate). Reinstallare aggiunge solo quelli mancanti senza toccare le tue modifiche. Rimuovere un pacchetto elimina i suoi imprevisti e le conseguenze in arrivo, non lo storico.
 - **Catene di eventi**: un imprevisto può sbloccarne un altro quando viene accettato o completato, con la probabilità che scegli. Il seguito ricorda i giocatori coinvolti.
 - **Storico & Vincoli**: vincoli accettati, con stato In Corso / Completato.
@@ -52,7 +52,7 @@ In **Imprevisti → Importa CSV** puoi caricare (o trascinare) un file `.csv`. P
 | --- | --- | --- |
 | `titolo` | sì | Testo breve, max 60 caratteri |
 | `descrizione` | sì | Testo con i tag dinamici, max 400 caratteri |
-| `categoria` | sì | `Calciomercato` · `Pre-Partita` · `Società & Finanze` · `Spogliatoio & Infortuni` (vanno bene anche `Mercato`, `Società`, `Spogliatoio`) |
+| `categoria` | sì | `Calciomercato` · `Partita & Spogliatoio` · `Società & Finanze` (vanno bene anche `Mercato`, `Partita`, `Spogliatoio`, `Società`; le vecchie `Pre-Partita` e `Spogliatoio & Infortuni` confluiscono in `Partita & Spogliatoio`) |
 | `gravita` | sì | `Bassa` · `Media` · `Catastrofica` |
 | `seguito` | no | **Titolo** dell'imprevisto successivo della catena (nello stesso file o già nel catalogo) |
 | `attivazione` | no | `accettazione` · `completamento` (predefinito: completamento) |
@@ -75,9 +75,9 @@ Il modello è nel file [`public/modello-imprevisti.csv`](public/modello-imprevis
 ```csv
 titolo,descrizione,categoria,gravita
 Offerta indecente,"Un club rivale offre {CIFRA_M} per {TITOLARE}: se l'offerta arriva davvero, sei obbligato ad accettarla.",Calciomercato,Media
-Febbre prima del match,{GIOCATORE} si sveglia con la febbre: non può essere convocato per la prossima partita.,Pre-Partita,Bassa
+Febbre prima del match,{GIOCATORE} si sveglia con la febbre: non può essere convocato per la prossima partita.,Partita & Spogliatoio,Bassa
 Bilancio in rosso,Il presidente impone di vendere giocatori per almeno {CIFRA_M} entro la prossima finestra di mercato.,Società & Finanze,Catastrofica
-Il giovane scalpita,"{GIOVANE} chiede spazio, altrimenti chiederà la cessione: deve giocare almeno 30 minuti nelle prossime {PARTITE} partite.",Spogliatoio & Infortuni,Bassa
+Il giovane scalpita,"{GIOVANE} chiede spazio, altrimenti chiederà la cessione: deve giocare almeno 30 minuti nelle prossime {PARTITE} partite.",Partita & Spogliatoio,Bassa
 ```
 
 Con *Esporta catalogo attuale* ottieni il catalogo intero nello stesso formato: puoi modificarlo in Excel e reimportarlo, o passarlo a un amico.
@@ -100,7 +100,7 @@ FORMATO DI USCITA
 - descrizione: massimo 400 caratteri, in italiano, una o due frasi.
   Deve dire chiaramente cosa fare, per quanto tempo e/o con quale cifra,
   in modo verificabile dentro il gioco.
-- categoria: uno di Calciomercato | Pre-Partita | Società & Finanze | Spogliatoio & Infortuni
+- categoria: uno di Calciomercato | Partita & Spogliatoio | Società & Finanze
 - gravita: uno di Bassa | Media | Catastrofica
 
 TAG DINAMICI (usali scritti esattamente così, con le graffe; l'app li sostituisce):
@@ -119,7 +119,7 @@ GRAVITÀ
   di un titolare, blocco del mercato, crisi societaria (circa 15%).
 
 REGOLE
-- Distribuisci gli imprevisti in modo equilibrato tra le 4 categorie.
+- Distribuisci gli imprevisti in modo equilibrato tra le 3 categorie.
 - Niente nomi di calciatori, club o persone reali.
 - Niente vincoli impossibili da verificare nel gioco.
 - Varia situazioni e tono: realistici, a volte ironici.

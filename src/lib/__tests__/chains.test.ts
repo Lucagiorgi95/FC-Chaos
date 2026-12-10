@@ -38,7 +38,7 @@ const lite: Imprevisto = {
   id: "lite",
   titolo: "Lite",
   descrizione: "{GIOCATORE} litiga con {GIOCATORE}.",
-  categoria: "Spogliatoio & Infortuni",
+  categoria: "Partita & Spogliatoio",
   gravita: "Bassa",
   seguito: { imprevistoId: "cessione", attivazione: "completamento", probabilita: 100 },
 };
@@ -105,6 +105,34 @@ describe("validazione: compatibilità e pulizia", () => {
     const e = validaBackup(vecchio);
     expect(e.ok).toBe(true);
     if (e.ok) expect(e.dati.carriere[0].inArrivo).toEqual([]);
+  });
+
+  it("converte le vecchie categorie Pre-Partita e Spogliatoio & Infortuni", () => {
+    const e = validaBackup({
+      app: "fc-chaos",
+      versione: 1,
+      carriere: [
+        {
+          id: "c1",
+          nome: "C",
+          rosa: [],
+          storico: [
+            { id: "s1", imprevistoId: "x", titolo: "T", testo: "t", categoria: "Pre-Partita", gravita: "Bassa", stato: "In Corso", accettatoIl: "" },
+          ],
+          inArrivo: [],
+          creataIl: "",
+        },
+      ],
+      carrieraAttivaId: "c1",
+      imprevisti: [
+        { ...offerta, categoria: "Pre-Partita" },
+        { ...cessione, categoria: "Spogliatoio & Infortuni" },
+      ],
+    });
+    expect(e.ok).toBe(true);
+    if (!e.ok) return;
+    expect(e.dati.imprevisti.map((i) => i.categoria)).toEqual(["Partita & Spogliatoio", "Partita & Spogliatoio"]);
+    expect(e.dati.carriere[0].storico[0].categoria).toBe("Partita & Spogliatoio");
   });
 
   it("rifiuta seguiti malformati", () => {

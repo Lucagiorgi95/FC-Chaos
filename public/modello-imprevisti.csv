@@ -1,5 +1,5 @@
 titolo,descrizione,categoria,gravita
 Offerta indecente,"Un club rivale offre {CIFRA_M} per {TITOLARE}: se l'offerta arriva davvero, sei obbligato ad accettarla.",Calciomercato,Media
-Febbre prima del match,{GIOCATORE} si sveglia con la febbre: non può essere convocato per la prossima partita.,Pre-Partita,Bassa
+Febbre prima del match,{GIOCATORE} si sveglia con la febbre: non può essere convocato per la prossima partita.,Partita & Spogliatoio,Bassa
 Bilancio in rosso,Il presidente impone di vendere giocatori per almeno {CIFRA_M} entro la prossima finestra di mercato.,Società & Finanze,Catastrofica
-Il giovane scalpita,"{GIOVANE} chiede spazio, altrimenti chiederà la cessione: deve giocare almeno 30 minuti nelle prossime {PARTITE} partite.",Spogliatoio & Infortuni,Bassa
+Il giovane scalpita,"{GIOVANE} chiede spazio, altrimenti chiederà la cessione: deve giocare almeno 30 minuti nelle prossime {PARTITE} partite.",Partita & Spogliatoio,Bassa

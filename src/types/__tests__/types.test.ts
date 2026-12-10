@@ -6,8 +6,8 @@ describe("costanti del dominio", () => {
     expect(RUOLI).toEqual(["POR", "DIF", "CEN", "ATT"]);
   });
 
-  it("definisce le 4 categorie", () => {
-    expect(CATEGORIE).toHaveLength(4);
+  it("definisce le 3 categorie", () => {
+    expect(CATEGORIE).toHaveLength(3);
   });
 
   it("definisce le 3 gravità", () => {

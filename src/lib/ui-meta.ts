@@ -6,7 +6,6 @@ import {
   ScrollText,
   Shirt,
   Siren,
-  Stethoscope,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -14,9 +13,8 @@ import type { Categoria, Gravita, Ruolo, Tag } from "@/types";
 
 export const CATEGORIA_META: Record<Categoria, { icona: LucideIcon; breve: string }> = {
   Calciomercato: { icona: Briefcase, breve: "Mercato" },
-  "Pre-Partita": { icona: Shirt, breve: "Pre-Partita" },
+  "Partita & Spogliatoio": { icona: Shirt, breve: "Partita" },
   "Società & Finanze": { icona: Landmark, breve: "Società" },
-  "Spogliatoio & Infortuni": { icona: Stethoscope, breve: "Spogliatoio" },
 };
 
 export const GRAVITA_META: Record<

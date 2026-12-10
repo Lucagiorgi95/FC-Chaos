@@ -26,6 +26,7 @@ import {
   type Segmento,
   type Tag,
   type TagGiocatore,
+  type VoceStorico,
 } from "@/types";
 import { CAMPIONATO_DEFAULT } from "@/lib/staff";
 import { estraiCifra, estraiStipendio, formattaCifra, formattaStipendio } from "@/lib/campionato";
@@ -105,12 +106,24 @@ export function filtraPerCategoria(
   return filtro === "Tutte" ? [...imprevisti] : imprevisti.filter((i) => i.categoria === filtro);
 }
 
-/** Imprevisti estraibili a caso: filtro categoria, esclusi quelli "solo seguito". */
+/**
+ * Id degli imprevisti con un vincolo ancora "In Corso" nello storico:
+ * non possono essere estratti di nuovo finché il vincolo non è completato.
+ */
+export function imprevistiInCorso(storico: readonly Pick<VoceStorico, "imprevistoId" | "stato">[]): Set<string> {
+  return new Set(storico.filter((v) => v.stato === "In Corso").map((v) => v.imprevistoId));
+}
+
+/**
+ * Imprevisti estraibili a caso: filtro categoria, esclusi quelli "solo seguito"
+ * e quelli in `esclusi` (vincoli ancora in corso).
+ */
 export function poolEstraibile(
   imprevisti: readonly Imprevisto[],
   filtro: FiltroCategoria,
+  esclusi: ReadonlySet<string> = new Set(),
 ): Imprevisto[] {
-  return filtraPerCategoria(imprevisti, filtro).filter((i) => !i.soloSeguito);
+  return filtraPerCategoria(imprevisti, filtro).filter((i) => !i.soloSeguito && !esclusi.has(i.id));
 }
 
 /**
@@ -127,15 +140,16 @@ export function probabilitaGravita(pool: readonly Imprevisto[]): Record<Gravita,
 }
 
 /**
- * Estrae un imprevisto dal catalogo filtrato per categoria (esclusi i "solo seguito").
- * Restituisce `null` se il pool è vuoto.
+ * Estrae un imprevisto dal catalogo filtrato per categoria (esclusi i "solo
+ * seguito" e gli id in `esclusi`). Restituisce `null` se il pool è vuoto.
  */
 export function estraiImprevisto(
   imprevisti: readonly Imprevisto[],
   filtro: FiltroCategoria = "Tutte",
   rng: Rng = Math.random,
+  esclusi: ReadonlySet<string> = new Set(),
 ): Imprevisto | null {
-  const pool = poolEstraibile(imprevisti, filtro);
+  const pool = poolEstraibile(imprevisti, filtro, esclusi);
   if (pool.length === 0) return null;
   const prob = probabilitaGravita(pool);
   const gravita = pickPesato(
@@ -395,14 +409,15 @@ export function tiraSeguito(
   return rng() * 100 < s.probabilita ? prossimo : null;
 }
 
-/** Pipeline completa: filtro → estrazione ponderata → risoluzione tag. */
+/** Pipeline completa: filtro (ed esclusioni) → estrazione ponderata → risoluzione tag. */
 export function generaImprevisto(
   imprevisti: readonly Imprevisto[],
   rosa: readonly Giocatore[],
   filtro: FiltroCategoria = "Tutte",
   rng: Rng = Math.random,
   campionato: Campionato = CAMPIONATO_DEFAULT,
+  esclusi: ReadonlySet<string> = new Set(),
 ): ImprevistoRisolto | null {
-  const imp = estraiImprevisto(imprevisti, filtro, rng);
+  const imp = estraiImprevisto(imprevisti, filtro, rng, esclusi);
   return imp ? risolviImprevisto(imp, rosa, rng, [], campionato) : null;
 }

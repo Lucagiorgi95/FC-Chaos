@@ -63,7 +63,7 @@ export function inserisciAlCursore(testo: string, inserto: string, inizio: numbe
 function EventForm({ onOpenChange, imprevisto, catalogo = [], onSalva }: Props) {
   const [titolo, setTitolo] = useState(imprevisto?.titolo ?? "");
   const [descrizione, setDescrizione] = useState(imprevisto?.descrizione ?? "");
-  const [categoria, setCategoria] = useState<Categoria>(imprevisto?.categoria ?? "Pre-Partita");
+  const [categoria, setCategoria] = useState<Categoria>(imprevisto?.categoria ?? "Partita & Spogliatoio");
   const [gravita, setGravita] = useState<Gravita>(imprevisto?.gravita ?? "Bassa");
   const [seguitoId, setSeguitoId] = useState(imprevisto?.seguito?.imprevistoId ?? "");
   const [attivazione, setAttivazione] = useState<Attivazione>(imprevisto?.seguito?.attivazione ?? "completamento");

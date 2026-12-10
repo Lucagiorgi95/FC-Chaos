@@ -6,6 +6,7 @@ import {
   ATTIVAZIONI,
   CAMPIONATI,
   CATEGORIE,
+  CATEGORIE_LEGACY,
   GRAVITA,
   RUOLI,
   TAG_GIOCATORE,
@@ -129,6 +130,29 @@ export function isCarriera(v: unknown): v is Carriera {
   );
 }
 
+/** Sostituisce la categoria se è una di quelle delle versioni precedenti. */
+function migraCategoria<T>(v: T): T {
+  if (!isRec(v) || !isStr(v.categoria)) return v;
+  const nuova = CATEGORIE_LEGACY[v.categoria];
+  return nuova ? { ...v, categoria: nuova } : v;
+}
+
+/**
+ * Converte le categorie legacy (Pre-Partita, Spogliatoio & Infortuni) in
+ * quelle attuali, nel catalogo e negli storici. Accetta dati non ancora validati.
+ */
+export function migraCategorie<T>(dati: T): T {
+  if (!isRec(dati)) return dati;
+  const out: Rec = { ...dati };
+  if (Array.isArray(dati.imprevisti)) out.imprevisti = dati.imprevisti.map(migraCategoria);
+  if (Array.isArray(dati.carriere)) {
+    out.carriere = dati.carriere.map((c) =>
+      isRec(c) && Array.isArray(c.storico) ? { ...c, storico: c.storico.map(migraCategoria) } : c,
+    );
+  }
+  return out as T;
+}
+
 /** Completa i campi aggiunti nelle versioni successive. */
 export function normalizzaCarriera(c: Omit<Carriera, "inArrivo"> & { inArrivo?: ConseguenzaInArrivo[] }): Carriera {
   return { ...c, inArrivo: c.inArrivo ?? [] };
@@ -156,7 +180,8 @@ export function pulisciCatene(imprevisti: Imprevisto[], carriere: Carriera[]) {
 }
 
 /** Valida il contenuto di un file di backup già decodificato da JSON. */
-export function validaBackup(raw: unknown): Esito<BackupFile> {
+export function validaBackup(input: unknown): Esito<BackupFile> {
+  const raw = migraCategorie(input);
   if (!isRec(raw)) return { ok: false, errore: "Il file non contiene un oggetto JSON valido." };
   if (raw.app !== "fc-chaos") return { ok: false, errore: "Il file non è un backup di FC Chaos." };
   if (raw.versione !== 1) return { ok: false, errore: `Versione di backup non supportata: ${String(raw.versione)}.` };

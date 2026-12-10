@@ -37,7 +37,7 @@ describe("CsvImportDialog", () => {
       {
         titolo: "Rissa",
         descrizione: "{GIOCATORE} squalificato per {PARTITE} partite",
-        categoria: "Spogliatoio & Infortuni",
+        categoria: "Partita & Spogliatoio",
         gravita: "Media",
       },
     ]);

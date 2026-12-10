@@ -12,7 +12,9 @@ import {
   estraiTag,
   filtraPerCategoria,
   generaImprevisto,
+  imprevistiInCorso,
   pickPesato,
+  poolEstraibile,
   poolPerTag,
   probabilitaGravita,
   randomInt,
@@ -28,7 +30,7 @@ import type { Categoria, Giocatore, Gravita, Imprevisto } from "@/types";
 // ---------------------------------------------------------------------------
 
 let seq = 0;
-function imp(gravita: Gravita, categoria: Categoria = "Pre-Partita", descrizione = "x"): Imprevisto {
+function imp(gravita: Gravita, categoria: Categoria = "Partita & Spogliatoio", descrizione = "x"): Imprevisto {
   seq += 1;
   return { id: `i${seq}`, titolo: `Imp ${seq}`, descrizione, categoria, gravita };
 }
@@ -46,8 +48,8 @@ const rosa: Giocatore[] = [
 
 const catalogo: Imprevisto[] = [
   imp("Bassa", "Calciomercato"),
-  imp("Bassa", "Pre-Partita"),
-  imp("Bassa", "Spogliatoio & Infortuni"),
+  imp("Bassa", "Partita & Spogliatoio"),
+  imp("Bassa", "Partita & Spogliatoio"),
   imp("Media", "Calciomercato"),
   imp("Media", "Società & Finanze"),
   imp("Catastrofica", "Società & Finanze"),
@@ -124,7 +126,7 @@ describe("estrazione ponderata", () => {
   it("pool vuoto → probabilità tutte a 0 ed estrazione null", () => {
     expect(probabilitaGravita([])).toEqual({ Bassa: 0, Media: 0, Catastrofica: 0 });
     expect(estraiImprevisto([], "Tutte")).toBeNull();
-    expect(estraiImprevisto(catalogo, "Pre-Partita", creaRng(1))?.categoria).toBe("Pre-Partita");
+    expect(estraiImprevisto(catalogo, "Partita & Spogliatoio", creaRng(1))?.categoria).toBe("Partita & Spogliatoio");
   });
 
   it("su 1000 estrazioni rispetta la distribuzione 65/27/8", () => {
@@ -218,7 +220,7 @@ describe("parser dei tag", () => {
   it("{PARTITE} produce un intero tra 1 e 5", () => {
     const rng = creaRng(6);
     for (let i = 0; i < 300; i++) {
-      const n = Number(risolviImprevisto(imp("Bassa", "Pre-Partita", "{PARTITE}"), rosa, rng).testo);
+      const n = Number(risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "{PARTITE}"), rosa, rng).testo);
       expect(Number.isInteger(n)).toBe(true);
       expect(n).toBeGreaterThanOrEqual(PARTITE_MIN);
       expect(n).toBeLessThanOrEqual(PARTITE_MAX);
@@ -228,7 +230,7 @@ describe("parser dei tag", () => {
   it("{GIOCATORE} estrae solo giocatori disponibili", () => {
     const rng = creaRng(8);
     for (let i = 0; i < 300; i++) {
-      const r = risolviImprevisto(imp("Bassa", "Pre-Partita", "{GIOCATORE}"), rosa, rng);
+      const r = risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "{GIOCATORE}"), rosa, rng);
       const seg = r.segmenti[0];
       expect(seg.tipo === "tag" && seg.giocatoreId).not.toBe("y2");
       expect(r.haTagGiocatore).toBe(true);
@@ -237,7 +239,7 @@ describe("parser dei tag", () => {
 
   it("{GIOCATORE} ripiega sull'intera rosa se nessuno è disponibile", () => {
     const tuttiOut = rosa.map((g) => ({ ...g, disponibile: false }));
-    const r = risolviImprevisto(imp("Bassa", "Pre-Partita", "{GIOCATORE}"), tuttiOut, creaRng(1));
+    const r = risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "{GIOCATORE}"), tuttiOut, creaRng(1));
     const seg = r.segmenti[0];
     expect(seg.tipo === "tag" && seg.giocatoreId).toBeTruthy();
     expect(r.avvisi.join(" ")).toMatch(/Nessun giocatore disponibile/);
@@ -252,7 +254,7 @@ describe("parser dei tag", () => {
     expect(top.has("y1")).toBe(false);
     const rng = creaRng(9);
     for (let i = 0; i < 300; i++) {
-      const seg = risolviImprevisto(imp("Media", "Pre-Partita", "{TITOLARE}"), rosa, rng).segmenti[0];
+      const seg = risolviImprevisto(imp("Media", "Partita & Spogliatoio", "{TITOLARE}"), rosa, rng).segmenti[0];
       expect(seg.tipo === "tag" && top.has(seg.giocatoreId!)).toBe(true);
     }
   });
@@ -260,7 +262,7 @@ describe("parser dei tag", () => {
   it("{GIOVANE} estrae un U21 disponibile, se presente", () => {
     const rng = creaRng(10);
     for (let i = 0; i < 100; i++) {
-      const seg = risolviImprevisto(imp("Bassa", "Pre-Partita", "{GIOVANE}"), rosa, rng).segmenti[0];
+      const seg = risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "{GIOVANE}"), rosa, rng).segmenti[0];
       expect(seg.tipo === "tag" && seg.giocatoreId).toBe("y1");
     }
   });
@@ -272,14 +274,14 @@ describe("parser dei tag", () => {
 
   it("{GIOVANE} ripiega su {GIOCATORE} con avviso se non ci sono U21", () => {
     const senior = rosa.filter((g) => g.eta > 21);
-    const r = risolviImprevisto(imp("Bassa", "Pre-Partita", "{GIOVANE} titolare"), senior, creaRng(2));
+    const r = risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "{GIOVANE} titolare"), senior, creaRng(2));
     const seg = r.segmenti[0];
     expect(seg.tipo === "tag" && seg.giocatoreId?.startsWith("s")).toBe(true);
     expect(r.avvisi.some((a) => a.includes("Under 21"))).toBe(true);
   });
 
   it("con rosa vuota usa un segnaposto e un avviso, senza lanciare", () => {
-    const r = risolviImprevisto(imp("Bassa", "Pre-Partita", "{GIOCATORE} e {TITOLARE}"), [], creaRng(1));
+    const r = risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "{GIOCATORE} e {TITOLARE}"), [], creaRng(1));
     expect(r.testo).toBe(`${SEGNAPOSTO_ROSA_VUOTA} e ${SEGNAPOSTO_ROSA_VUOTA}`);
     expect(r.avvisi.join(" ")).toMatch(/rosa è vuota/);
   });
@@ -287,7 +289,7 @@ describe("parser dei tag", () => {
   it("più tag giocatore nello stesso imprevisto → giocatori diversi quando possibile", () => {
     const rng = creaRng(11);
     for (let i = 0; i < 200; i++) {
-      const r = risolviImprevisto(imp("Media", "Spogliatoio & Infortuni", "{GIOCATORE} litiga con {GIOCATORE}"), rosa, rng);
+      const r = risolviImprevisto(imp("Media", "Partita & Spogliatoio", "{GIOCATORE} litiga con {GIOCATORE}"), rosa, rng);
       const ids = r.segmenti.flatMap((s) => (s.tipo === "tag" && s.giocatoreId ? [s.giocatoreId] : []));
       expect(ids).toHaveLength(2);
       expect(ids[0]).not.toBe(ids[1]);
@@ -295,7 +297,7 @@ describe("parser dei tag", () => {
   });
 
   it("il testo finale concatena i segmenti risolti", () => {
-    const r = risolviImprevisto(imp("Bassa", "Pre-Partita", "Fuori {PARTITE} gare."), rosa, () => 0);
+    const r = risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "Fuori {PARTITE} gare."), rosa, () => 0);
     expect(r.testo).toBe("Fuori 1 gare.");
     expect(r.haTagGiocatore).toBe(false);
   });
@@ -306,7 +308,7 @@ describe("parser dei tag", () => {
 // ---------------------------------------------------------------------------
 
 describe("risorteggio giocatore", () => {
-  const base = imp("Media", "Spogliatoio & Infortuni", "{GIOCATORE} out per {PARTITE} gare, multa {CIFRA_M}");
+  const base = imp("Media", "Partita & Spogliatoio", "{GIOCATORE} out per {PARTITE} gare, multa {CIFRA_M}");
 
   it("mantiene imprevisto e valori numerici, cambia solo il giocatore", () => {
     const rng = creaRng(12);
@@ -345,7 +347,7 @@ describe("risorteggio giocatore", () => {
   });
 
   it("riflette le modifiche alla rosa (es. giocatore reso indisponibile)", () => {
-    const r1 = risolviImprevisto(imp("Bassa", "Pre-Partita", "{GIOCATORE}"), rosa, creaRng(1));
+    const r1 = risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "{GIOCATORE}"), rosa, creaRng(1));
     const soloS5 = rosa.map((g) => ({ ...g, disponibile: g.id === "s5" }));
     const r2 = risorteggiaGiocatori(r1, soloS5, creaRng(2));
     const seg = r2.segmenti[0];
@@ -356,11 +358,32 @@ describe("risorteggio giocatore", () => {
 describe("generaImprevisto", () => {
   it("restituisce null con catalogo vuoto o categoria senza imprevisti", () => {
     expect(generaImprevisto([], rosa)).toBeNull();
-    expect(generaImprevisto([imp("Bassa", "Calciomercato")], rosa, "Pre-Partita")).toBeNull();
+    expect(generaImprevisto([imp("Bassa", "Calciomercato")], rosa, "Partita & Spogliatoio")).toBeNull();
   });
 
   it("estrae e risolve in un solo passaggio", () => {
-    const r = generaImprevisto([imp("Bassa", "Pre-Partita", "{TITOLARE} squalificato")], rosa, "Tutte", creaRng(4));
+    const r = generaImprevisto([imp("Bassa", "Partita & Spogliatoio", "{TITOLARE} squalificato")], rosa, "Tutte", creaRng(4));
     expect(r?.testo).toMatch(/^Giocatore s\d+ squalificato$/);
+  });
+});
+
+describe("imprevisti in corso", () => {
+  it("un imprevisto accettato non può ricapitare finché il vincolo è In Corso", () => {
+    const a = imp("Bassa", "Partita & Spogliatoio");
+    const b = imp("Bassa", "Partita & Spogliatoio");
+    const esclusi = imprevistiInCorso([
+      { imprevistoId: a.id, stato: "In Corso" },
+      { imprevistoId: b.id, stato: "Completato" },
+    ]);
+    expect(poolEstraibile([a, b], "Tutte", esclusi)).toEqual([b]);
+    for (let seed = 0; seed < 200; seed++) {
+      expect(estraiImprevisto([a, b], "Tutte", creaRng(seed), esclusi)?.id).toBe(b.id);
+    }
+  });
+
+  it("completato il vincolo, l'imprevisto torna estraibile", () => {
+    const a = imp("Bassa");
+    expect(generaImprevisto([a], rosa, "Tutte", creaRng(1), undefined, imprevistiInCorso([{ imprevistoId: a.id, stato: "In Corso" }]))).toBeNull();
+    expect(generaImprevisto([a], rosa, "Tutte", creaRng(1), undefined, imprevistiInCorso([{ imprevistoId: a.id, stato: "Completato" }]))?.imprevisto.id).toBe(a.id);
   });
 });

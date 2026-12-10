@@ -14,6 +14,7 @@ import { SlotReel } from "@/components/generator/slot-reel";
 import { selezionaCarrieraAttiva, useCarrieraAttiva, useChaosStore } from "@/store/useChaosStore";
 import {
   generaImprevisto,
+  imprevistiInCorso,
   poolEstraibile,
   probabilitaGravita,
   risolviImprevisto,
@@ -46,7 +47,13 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const pool = useMemo(() => poolEstraibile(imprevisti, filtro), [imprevisti, filtro]);
+  // Un imprevisto accettato non può ricapitare finché il suo vincolo è "In Corso".
+  const inCorsoIds = useMemo(() => imprevistiInCorso(carriera.storico), [carriera.storico]);
+  const pool = useMemo(() => poolEstraibile(imprevisti, filtro, inCorsoIds), [imprevisti, filtro, inCorsoIds]);
+  const bloccati = useMemo(
+    () => poolEstraibile(imprevisti, filtro).length - pool.length,
+    [imprevisti, filtro, pool],
+  );
   const titoli = useMemo(() => new Map(imprevisti.map((i) => [i.id, i.titolo])), [imprevisti]);
   const prob = useMemo(() => probabilitaGravita(pool), [pool]);
 
@@ -56,7 +63,7 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
   const risultatoValido = risultato && imprevisti.some((i) => i.id === risultato.imprevisto.id);
 
   const genera = () => {
-    const r = generaImprevisto(imprevisti, carriera.rosa, filtro, Math.random, campionatoDi(carriera));
+    const r = generaImprevisto(imprevisti, carriera.rosa, filtro, Math.random, campionatoDi(carriera), inCorsoIds);
     if (!r) return;
     clearTimeout(timer.current);
     setRisultato(null);
@@ -182,6 +189,7 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
           <span className="eyebrow text-muted-foreground">Probabilità di gravità</span>
           <span className="eyebrow text-muted-foreground">
             <span className="text-foreground tabular-nums">{pool.length}</span> imprevisti nel mazzo
+            {bloccati > 0 && <> · {bloccati} in corso</>}
           </span>
         </div>
         <ul className="mb-3 grid grid-cols-3 gap-2">
@@ -271,7 +279,10 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
           </m.div>
           {pool.length === 0 && (
             <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Info className="size-4" aria-hidden /> Nessun imprevisto in questa categoria.
+              <Info className="size-4" aria-hidden />{" "}
+              {bloccati > 0
+                ? "Tutti gli imprevisti di questa categoria sono già in corso: completane uno nello storico."
+                : "Nessun imprevisto in questa categoria."}
             </p>
           )}
         </div>

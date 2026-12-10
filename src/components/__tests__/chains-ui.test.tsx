@@ -66,7 +66,7 @@ describe("Generatore con catene", () => {
     await user.click(screen.getByRole("button", { name: /accetta imprevisto/i }));
 
     await user.click(await screen.findByRole("button", { name: "Rivela" }));
-    await user.click(screen.getByRole("radio", { name: "Pre-Partita" }));
+    await user.click(screen.getByRole("radio", { name: "Partita" }));
     expect(attiva().inArrivo).toHaveLength(1);
 
     await user.click(await screen.findByRole("button", { name: "Rivela" }));

@@ -9,7 +9,7 @@ const conGiocatore: Imprevisto = {
   id: "t-1",
   titolo: "Test giocatore",
   descrizione: "{GIOCATORE} salta {PARTITE} partite.",
-  categoria: "Pre-Partita",
+  categoria: "Partita & Spogliatoio",
   gravita: "Media",
 };
 const senzaGiocatore: Imprevisto = {
@@ -36,7 +36,7 @@ describe("GeneratorView", () => {
   it("offre solo il filtro categoria: nessun selettore di gravità", () => {
     render(<GeneratorView durataRollMs={10} />);
     const radios = screen.getAllByRole("radio").map((r) => r.textContent);
-    expect(radios).toEqual(["Tutte", "Mercato", "Pre-Partita", "Società", "Spogliatoio"]);
+    expect(radios).toEqual(["Tutte", "Mercato", "Partita", "Società"]);
     expect(screen.queryByRole("radio", { name: /bassa|media|catastrofica/i })).toBeNull();
   });
 
@@ -64,7 +64,7 @@ describe("GeneratorView", () => {
     // Società & Finanze di esempio: Bassa, Media, Catastrofica → invariato
     expect(screen.getByText("Bassa 65%")).toBeInTheDocument();
     useChaosStore.setState({ imprevisti: [conGiocatore] });
-    await user.click(screen.getByRole("radio", { name: "Pre-Partita" }));
+    await user.click(screen.getByRole("radio", { name: "Partita" }));
     expect(await screen.findByText("Media 100%")).toBeInTheDocument();
   });
 

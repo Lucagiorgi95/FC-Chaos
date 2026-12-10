@@ -26,7 +26,7 @@ describe("seed iniziale", () => {
     const grav = new Set(imprevisti.map((i) => i.gravita));
     const cat = new Set(imprevisti.map((i) => i.categoria));
     expect(grav).toEqual(new Set(["Bassa", "Media", "Catastrofica"]));
-    expect(cat.size).toBe(4);
+    expect(cat.size).toBe(3);
     expect(imprevisti.filter((i) => i.gravita === "Bassa").length).toBeGreaterThan(
       imprevisti.filter((i) => i.gravita === "Catastrofica").length,
     );
@@ -72,7 +72,7 @@ describe("multi-carriera", () => {
     const nDefault = attiva().rosa.length;
     const id2 = st().creaCarriera("Seconda");
     st().aggiungiGiocatore({ nome: "Solo Seconda", ruolo: "DIF", overall: 60, eta: 30 });
-    st().aggiungiImprevisto({ titolo: "Condiviso", descrizione: "x", categoria: "Pre-Partita", gravita: "Bassa" });
+    st().aggiungiImprevisto({ titolo: "Condiviso", descrizione: "x", categoria: "Partita & Spogliatoio", gravita: "Bassa" });
     expect(attiva().rosa.map((g) => g.nome)).toEqual(["Solo Seconda"]);
 
     st().selezionaCarriera(CARRIERA_DEFAULT_ID);
