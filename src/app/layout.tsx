@@ -24,7 +24,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="it"
       className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background">{children}</body>
+      <body className="min-h-full flex flex-col bg-background">
+        {/* Visibile solo nell'app desktop (altezza da Window Controls Overlay). */}
+        <div className="app-titlebar" aria-hidden>
+          <span className="text-xs font-semibold tracking-wide text-slate-400">
+            FC <span className="text-primary">Chaos</span>
+          </span>
+        </div>
+        {children}
+      </body>
     </html>
   );
 }

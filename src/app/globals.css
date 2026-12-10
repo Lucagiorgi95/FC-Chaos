@@ -96,12 +96,21 @@
   color-scheme: dark;
 }
 
+:root {
+  /* Altezza della barra del titolo di Electron (Window Controls Overlay); 0 nel browser. */
+  --titlebar-h: env(titlebar-area-height, 0px);
+  /* Scrollbar e controlli nativi scuri. */
+  color-scheme: dark;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
+    /* Spazio per la barra del titolo integrata (0 fuori da Electron). */
+    padding-top: var(--titlebar-h);
   }
   html {
     @apply font-sans;
@@ -121,4 +130,23 @@
       radial-gradient(ellipse at top, rgb(16 185 129 / 12%), transparent 60%),
       linear-gradient(180deg, #0f172a 0%, #090d16 100%);
   }
+}
+
+/* Barra del titolo integrata: trascinabile, i pulsanti nativi restano a destra (o a sinistra su macOS). */
+.app-titlebar {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  height: var(--titlebar-h);
+  padding-left: calc(env(titlebar-area-x, 0px) + 14px);
+  background: var(--sidebar);
+  overflow: hidden;
+  /* Nessun bordo quando la barra non esiste (browser, test). */
+  border-bottom: min(1px, var(--titlebar-h)) solid var(--sidebar-border);
+  -webkit-app-region: drag;
+  app-region: drag;
+  user-select: none;
 }

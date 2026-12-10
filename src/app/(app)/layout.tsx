@@ -7,7 +7,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <>
       <StoreHydrator />
       <AppShell>{children}</AppShell>
-      <Toaster position="top-center" richColors closeButton />
+      <Toaster position="top-center" richColors closeButton offset={{ top: "calc(var(--titlebar-h) + 16px)" }} />
     </>
   );
 }

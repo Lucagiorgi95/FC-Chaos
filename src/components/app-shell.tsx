@@ -36,10 +36,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     // Solo le feature di animazione usate (niente layout/drag): bundle più leggero.
     // `strict` impedisce di reintrodurre per errore il componente `motion` completo.
     <LazyMotion features={domAnimation} strict>
-    <div className="flex min-h-dvh w-full">
+    {/* Unica area che scorre: sotto la barra del titolo, così la scrollbar non finisce sotto i pulsanti della finestra. */}
+    <div className="flex h-[calc(100dvh-var(--titlebar-h))] w-full overflow-y-auto">
       <UpdateNotifier />
       {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
+      <aside className="sticky top-0 hidden h-full w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
         <div className="flex h-16 items-center px-5">
           <Logo />
         </div>
