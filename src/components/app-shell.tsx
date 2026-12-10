@@ -36,12 +36,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     // Solo le feature di animazione usate (niente layout/drag): bundle più leggero.
     // `strict` impedisce di reintrodurre per errore il componente `motion` completo.
     <LazyMotion features={domAnimation} strict>
-    {/* Unica area che scorre: sotto la barra del titolo, così la scrollbar non finisce sotto i pulsanti della finestra. */}
-    <div className="flex h-[calc(100dvh-var(--titlebar-h))] w-full overflow-y-auto">
+    <div className="flex h-dvh w-full overflow-hidden">
       <UpdateNotifier />
       {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-full w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
-        <div className="flex h-16 items-center px-5">
+      {/* La sidebar sale fino in cima: la barra del titolo ne prende il colore. */}
+      <aside className="hidden h-full w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar pt-(--titlebar-h) md:flex">
+        <div className="flex h-14 items-center px-5">
           <Logo />
         </div>
         <nav className="flex flex-1 flex-col gap-1 px-3 py-2" aria-label="Navigazione principale">
@@ -74,7 +74,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Scorre solo questa colonna, sotto la barra del titolo: la scrollbar non tocca i pulsanti della finestra. */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-y-auto mt-(--titlebar-h)">
         {/* Header per finestre strette */}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-white/5 bg-background/85 px-3 backdrop-blur-md md:hidden">
           <Logo className="shrink-0" />

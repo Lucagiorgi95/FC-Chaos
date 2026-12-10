@@ -26,11 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-background">
         {/* Visibile solo nell'app desktop (altezza da Window Controls Overlay). */}
-        <div className="app-titlebar" aria-hidden>
-          <span className="text-xs font-semibold tracking-wide text-slate-400">
-            FC <span className="text-primary">Chaos</span>
-          </span>
-        </div>
+        <div className="app-titlebar" aria-hidden />
         {children}
       </body>
     </html>

@@ -22,7 +22,7 @@ const DEV_URL = process.env.ELECTRON_START_URL;
 /** Avvio di verifica: carica la pagina, stampa il titolo ed esce. */
 const SMOKE = process.env.FC_CHAOS_SMOKE === "1";
 
-/** Altezza e colori allineati a .app-titlebar in globals.css (--sidebar, testo slate). */
+/** I pulsanti nativi stanno sopra il contenuto: stesso colore di --background (globals.css). */
 const ALTEZZA_BARRA = 36;
 /** @type {Partial<Electron.BrowserWindowConstructorOptions>} */
 const BARRA_TITOLO =
@@ -30,7 +30,7 @@ const BARRA_TITOLO =
     ? { titleBarStyle: "hiddenInset", titleBarOverlay: { height: ALTEZZA_BARRA }, trafficLightPosition: { x: 14, y: 11 } }
     : {
         titleBarStyle: "hidden",
-        titleBarOverlay: { color: "#0b1120", symbolColor: "#cbd5e1", height: ALTEZZA_BARRA },
+        titleBarOverlay: { color: "#090d16", symbolColor: "#94a3b8", height: ALTEZZA_BARRA },
       };
 
 protocol.registerSchemesAsPrivileged([
@@ -127,7 +127,7 @@ function createWindow() {
       );
       console.log(`[smoke] bridge=${ponte}`);
       const barra = await mainWindow?.webContents.executeJavaScript(
-        "getComputedStyle(document.querySelector('.app-titlebar')).height + ' ' + getComputedStyle(document.body).paddingTop",
+        "getComputedStyle(document.querySelector('.app-titlebar')).height",
       );
       console.log(`[smoke] titlebar=${barra}`);
       console.log(`[smoke] main=${JSON.stringify(html)}`);

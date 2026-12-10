@@ -109,8 +109,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* Spazio per la barra del titolo integrata (0 fuori da Electron). */
-    padding-top: var(--titlebar-h);
   }
   html {
     @apply font-sans;
@@ -132,20 +130,14 @@
   }
 }
 
-/* Barra del titolo integrata: trascinabile, i pulsanti nativi restano a destra (o a sinistra su macOS). */
+/* Barra del titolo integrata: solo zona di trascinamento trasparente sopra sidebar e contenuto;
+   i pulsanti nativi della finestra restano a destra (a sinistra su macOS). */
 .app-titlebar {
   position: fixed;
   inset-inline: 0;
   top: 0;
   z-index: 60;
-  display: flex;
-  align-items: center;
   height: var(--titlebar-h);
-  padding-left: calc(env(titlebar-area-x, 0px) + 14px);
-  background: var(--sidebar);
-  overflow: hidden;
-  /* Nessun bordo quando la barra non esiste (browser, test). */
-  border-bottom: min(1px, var(--titlebar-h)) solid var(--sidebar-border);
   -webkit-app-region: drag;
   app-region: drag;
   user-select: none;
