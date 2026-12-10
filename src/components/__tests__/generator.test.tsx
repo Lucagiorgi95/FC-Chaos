@@ -40,6 +40,16 @@ describe("GeneratorView", () => {
     expect(screen.queryByRole("radio", { name: /bassa|media|catastrofica/i })).toBeNull();
   });
 
+  it("calibra le cifre sul campionato della carriera", async () => {
+    const user = userEvent.setup();
+    useChaosStore.setState({ imprevisti: [senzaGiocatore] });
+    useChaosStore.getState().impostaCampionato("Serie D");
+    render(<GeneratorView durataRollMs={10} />);
+    const card = await generaEdAttendi(user);
+    // Serie D: da 10K € a 100K €, mai milioni.
+    expect(card).toHaveTextContent(/Multa di \d+K €\./);
+  });
+
   it("mostra le probabilità 65/27/8 con il catalogo completo", () => {
     render(<GeneratorView durataRollMs={10} />);
     expect(screen.getByText("Bassa 65%")).toBeInTheDocument();

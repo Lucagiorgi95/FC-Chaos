@@ -3,6 +3,7 @@ import {
   Dices,
   History,
   Landmark,
+  ScrollText,
   Shirt,
   Siren,
   Stethoscope,
@@ -59,12 +60,13 @@ export const TAG_META: Record<Tag, { descrizione: string }> = {
   GIOCATORE: { descrizione: "Giocatore disponibile casuale" },
   TITOLARE: { descrizione: "Uno dei primi 11 per OVR" },
   GIOVANE: { descrizione: "Under 21 (fallback: qualsiasi)" },
-  CIFRA_M: { descrizione: "Cifra tra 5M € e 50M €" },
+  CIFRA_M: { descrizione: "Cifra in base al campionato (Serie A: 5M–50M €)" },
+  STIPENDIO: { descrizione: "Stipendio settimanale in base al campionato" },
   PARTITE: { descrizione: "Da 1 a 5 partite" },
 };
 
 export interface VoceNav {
-  href: "/" | "/rosa" | "/imprevisti" | "/storico";
+  href: "/" | "/rosa" | "/regole" | "/imprevisti" | "/storico";
   label: string;
   breve: string;
   icona: LucideIcon;
@@ -73,6 +75,7 @@ export interface VoceNav {
 export const NAV: readonly VoceNav[] = [
   { href: "/", label: "Generatore", breve: "Genera", icona: Dices },
   { href: "/rosa", label: "La Mia Rosa", breve: "Rosa", icona: Users },
+  { href: "/regole", label: "Regole", breve: "Regole", icona: ScrollText },
   { href: "/imprevisti", label: "Imprevisti", breve: "Imprevisti", icona: Siren },
   { href: "/storico", label: "Storico & Vincoli", breve: "Storico", icona: History },
 ];

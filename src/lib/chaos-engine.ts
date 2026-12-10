@@ -15,6 +15,7 @@ import {
   TAGS,
   TAG_GIOCATORE,
   type Attivazione,
+  type Campionato,
   type FiltroCategoria,
   type GiocatoreEreditato,
   type Giocatore,
@@ -26,6 +27,8 @@ import {
   type Tag,
   type TagGiocatore,
 } from "@/types";
+import { CAMPIONATO_DEFAULT } from "@/lib/staff";
+import { estraiCifra, estraiStipendio, formattaCifra, formattaStipendio } from "@/lib/campionato";
 
 // ---------------------------------------------------------------------------
 // Costanti
@@ -37,6 +40,7 @@ export const PESI_GRAVITA: Readonly<Record<Gravita, number>> = {
   Catastrofica: 8,
 };
 
+/** Fascia di {CIFRA_M} in Serie A, in milioni (nelle altre leghe vedi FASCIA_CIFRA). */
 export const CIFRA_MIN = 5;
 export const CIFRA_MAX = 50;
 export const PARTITE_MIN = 1;
@@ -243,10 +247,12 @@ function scegliGiocatore(
   return pickUniforme(liberi.length > 0 ? liberi : pool, rng);
 }
 
-function risolviTagNumerico(tag: Exclude<Tag, TagGiocatore>, rng: Rng): string {
+function risolviTagNumerico(tag: Exclude<Tag, TagGiocatore>, rng: Rng, campionato: Campionato): string {
   switch (tag) {
     case "CIFRA_M":
-      return `${randomInt(CIFRA_MIN, CIFRA_MAX, rng)}M €`;
+      return formattaCifra(estraiCifra(campionato, rng));
+    case "STIPENDIO":
+      return formattaStipendio(estraiStipendio(campionato, rng));
     case "PARTITE":
       return String(randomInt(PARTITE_MIN, PARTITE_MAX, rng));
   }
@@ -295,12 +301,14 @@ function prendiEreditato(
  * Risolve tutti i tag della descrizione di un imprevisto.
  * `ereditati`: giocatori del vincolo che ha generato questo seguito; i tag
  * giocatore li riusano (stesse persone della catena) finché ce ne sono.
+ * `campionato`: calibra le cifre ({CIFRA_M}, {STIPENDIO}) sull'importanza della lega.
  */
 export function risolviImprevisto(
   imprevisto: Imprevisto,
   rosa: readonly Giocatore[],
   rng: Rng = Math.random,
   ereditati: readonly GiocatoreEreditato[] = [],
+  campionato: Campionato = CAMPIONATO_DEFAULT,
 ): ImprevistoRisolto {
   const usati = new Set<string>();
   const avvisi = new Set<string>();
@@ -318,7 +326,7 @@ export function risolviImprevisto(
       }
       return risolviTagGiocatore(tok.tag, rosa, usati, avvisi, rng);
     }
-    return { tipo: "tag", tag: tok.tag, valore: risolviTagNumerico(tok.tag, rng) };
+    return { tipo: "tag", tag: tok.tag, valore: risolviTagNumerico(tok.tag, rng, campionato) };
   });
 
   return {
@@ -393,7 +401,8 @@ export function generaImprevisto(
   rosa: readonly Giocatore[],
   filtro: FiltroCategoria = "Tutte",
   rng: Rng = Math.random,
+  campionato: Campionato = CAMPIONATO_DEFAULT,
 ): ImprevistoRisolto | null {
   const imp = estraiImprevisto(imprevisti, filtro, rng);
-  return imp ? risolviImprevisto(imp, rosa, rng) : null;
+  return imp ? risolviImprevisto(imp, rosa, rng, [], campionato) : null;
 }

@@ -6,7 +6,10 @@ App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei v
 
 - **Multi-carriera**: crea, rinomina, elimina e cambia carriera. Ogni carriera ha la sua rosa e il suo storico; il catalogo imprevisti è condiviso.
 - **La Mia Rosa**: giocatori con ruolo (POR/DIF/CEN/ATT), OVR, età e disponibilità. Importazione rapida da testo (`Nome, Ruolo, Età, OVR`) con errori segnalati riga per riga.
-- **Regole staff**: in **La Mia Rosa** scegli il campionato della carriera e vedi quante stelle possono avere osservatori e preparatori, al massimo: **Serie A 4–5 · Serie B 3–4 · Serie C 2–3 · Serie D 1–2**.
+- **Regole**: nella pagina **Regole** scegli il campionato della carriera. Da lì dipendono:
+  - le stelle di osservatori e preparatori, al massimo: **Serie A 4–5 · Serie B 3–4 · Serie C 2–3 · Serie D 1–2**;
+  - lo stipendio massimo per singolo giocatore: **Serie A nessun limite · Serie B 15.000 € · Serie C 5.000 € · Serie D 1.500 €** a settimana;
+  - le cifre degli imprevisti (`{CIFRA_M}`, `{STIPENDIO}`), calibrate sull'importanza del campionato.
 - **Imprevisti**: editor con pulsanti rapidi per i tag dinamici e anteprima. **Import da CSV** con anteprima, errori per riga e duplicati saltati; export del catalogo in CSV.
 - **Generatore**: filtro solo per categoria. La gravità viene estratta con pesi **Bassa 65 · Media 27 · Catastrofica 8**, normalizzati sulle gravità presenti nella categoria. Card "Breaking News" con animazione slot, tag risolti evidenziati, *Risorteggia giocatore*, *Accetta* e *Scarta*.
 - **Pacchetti a tema**: in **Imprevisti → Pacchetti** puoi installare con un clic *Neopromossa*, *Big europea* e *Club in crisi* (11 imprevisti ciascuno, con catene già collegate). Reinstallare aggiunge solo quelli mancanti senza toccare le tue modifiche. Rimuovere un pacchetto elimina i suoi imprevisti e le conseguenze in arrivo, non lo storico.
@@ -21,7 +24,8 @@ App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei v
 | `{GIOCATORE}` | Giocatore disponibile casuale (fallback: tutta la rosa) |
 | `{TITOLARE}` | Uno dei primi 11 per OVR |
 | `{GIOVANE}` | Under 21, preferendo i disponibili (fallback: `{GIOCATORE}` con avviso) |
-| `{CIFRA_M}` | Intero tra 5 e 50 + `M €` |
+| `{CIFRA_M}` | Cifra in base al campionato: Serie A 5–50M €, Serie B 1–10M €, Serie C 100K–1M €, Serie D 10K–100K € |
+| `{STIPENDIO}` | Stipendio settimanale in base al campionato, mai sopra il tetto: Serie A 20.000–200.000 €, Serie B 5.000–15.000 €, Serie C 1.500–5.000 €, Serie D 300–1.500 € (es. `1.500 € a settimana`) |
 | `{PARTITE}` | Intero tra 1 e 5 |
 
 Se un tag compare più volte nello stesso imprevisto (es. `{GIOCATORE} litiga con {GIOCATORE}`), l'app sceglie giocatori diversi quando la rosa lo permette. I tag scritti in modo diverso, come `{ALLENATORE}`, restano testo normale.
@@ -103,7 +107,8 @@ TAG DINAMICI (usali scritti esattamente così, con le graffe; l'app li sostituis
 - {GIOCATORE}  un giocatore disponibile a caso della rosa
 - {TITOLARE}   uno dei primi 11 della rosa per valutazione
 - {GIOVANE}    un giocatore Under 21
-- {CIFRA_M}    una cifra tra 5M € e 50M € (scrivi solo il tag, non aggiungere "€" o "milioni")
+- {CIFRA_M}    una cifra di mercato o bilancio adatta al campionato (scrivi solo il tag, non aggiungere "€" o "milioni")
+- {STIPENDIO}  uno stipendio settimanale adatto al campionato, es. per tagli del monte ingaggi (scrivi solo il tag)
 - {PARTITE}    un numero di partite tra 1 e 5 (scrivi "per {PARTITE} partite")
 Non inventare altri tag. Almeno 2 imprevisti su 3 devono usare almeno un tag.
 

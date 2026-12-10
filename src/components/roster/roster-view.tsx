@@ -11,7 +11,6 @@ import { EmptyState, PageHeader } from "@/components/page-header";
 import { Segmented } from "@/components/segmented";
 import { PlayerFormDialog } from "@/components/roster/player-form-dialog";
 import { BulkImportDialog } from "@/components/roster/bulk-import-dialog";
-import { StaffRules } from "@/components/roster/staff-rules";
 import { useCarrieraAttiva, useChaosStore } from "@/store/useChaosStore";
 import { ETA_MAX_GIOVANE, titolari } from "@/lib/chaos-engine";
 import { cn } from "@/lib/utils";
@@ -80,8 +79,6 @@ export function RosterView() {
           </div>
         ))}
       </dl>
-
-      <StaffRules />
 
       {rosa.length === 0 ? (
         <EmptyState

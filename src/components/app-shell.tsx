@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Navigazione principale"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-sidebar/95 backdrop-blur-md md:hidden"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {NAV.map(({ href, breve, icona: Icona }) => {
             const attivo = isAttivo(pathname, href);
             return (

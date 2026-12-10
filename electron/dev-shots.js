@@ -44,8 +44,9 @@ async function salvaScreenshot(win, dir) {
   await scatta("2-card");
   for (const [href, nome] of [
     ["/rosa/", "3-rosa"],
-    ["/imprevisti/", "4-imprevisti"],
-    ["/storico/", "5-storico"],
+    ["/regole/", "4-regole"],
+    ["/imprevisti/", "5-imprevisti"],
+    ["/storico/", "6-storico"],
   ]) {
     await vai(href);
     await scatta(nome);

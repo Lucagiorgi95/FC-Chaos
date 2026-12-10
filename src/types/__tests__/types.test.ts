@@ -15,7 +15,7 @@ describe("costanti del dominio", () => {
   });
 
   it("include tutti i tag, di cui 3 di tipo giocatore", () => {
-    expect(TAGS).toEqual(["GIOCATORE", "TITOLARE", "GIOVANE", "CIFRA_M", "PARTITE"]);
+    expect(TAGS).toEqual(["GIOCATORE", "TITOLARE", "GIOVANE", "CIFRA_M", "STIPENDIO", "PARTITE"]);
     expect(TAG_GIOCATORE).toHaveLength(3);
   });
 });

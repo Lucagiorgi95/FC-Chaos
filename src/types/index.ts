@@ -77,7 +77,7 @@ export type NuovoImprevisto = Omit<Imprevisto, "id">;
 // ---------------------------------------------------------------------------
 
 export const TAG_GIOCATORE = ["GIOCATORE", "TITOLARE", "GIOVANE"] as const;
-export const TAG_NUMERICI = ["CIFRA_M", "PARTITE"] as const;
+export const TAG_NUMERICI = ["CIFRA_M", "STIPENDIO", "PARTITE"] as const;
 export const TAGS = [...TAG_GIOCATORE, ...TAG_NUMERICI] as const;
 
 export type TagGiocatore = (typeof TAG_GIOCATORE)[number];
@@ -150,7 +150,7 @@ export interface ConseguenzaInArrivo {
   creataIl: string;
 }
 
-/** Campionato in cui gioca il club: decide le stelle dello staff ammesse. */
+/** Campionato in cui gioca il club: decide stelle dello staff, tetto stipendi e cifre degli imprevisti. */
 export const CAMPIONATI = ["Serie A", "Serie B", "Serie C", "Serie D"] as const;
 export type Campionato = (typeof CAMPIONATI)[number];
 
