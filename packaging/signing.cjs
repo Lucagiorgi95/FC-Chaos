@@ -84,6 +84,7 @@ function creaConfig(env) {
     forceCodeSigning: firma.obbligatoria,
     win: {
       target: ["nsis"],
+      icon: "packaging/icon.ico",
       signtoolOptions: { signingHashAlgorithms: ["sha256"] },
       ...(firma.windows === "azure"
         ? {
@@ -104,6 +105,7 @@ function creaConfig(env) {
     mac: {
       // "zip" serve a electron-updater su macOS; "dmg" è per la prima installazione.
       target: ["dmg", "zip"],
+      icon: "packaging/icon.png",
       category: "public.app-category.games",
       hardenedRuntime: true,
       gatekeeperAssess: false,
@@ -111,7 +113,7 @@ function creaConfig(env) {
       entitlementsInherit: "packaging/entitlements.mac.plist",
       notarize: firma.notarizzazione,
     },
-    linux: { target: ["AppImage"], category: "Game" },
+    linux: { target: ["AppImage"], category: "Game", icon: "packaging/icon.png" },
     electronLanguages: ["it", "en-US"],
     compression: "maximum",
     asar: true,

@@ -91,6 +91,8 @@ function createWindow() {
     show: false,
     title: "FC Chaos",
     backgroundColor: "#08090c",
+    // Su Windows/macOS l'app impacchettata usa già l'icona dell'eseguibile; serve a sviluppo e Linux.
+    icon: path.join(__dirname, "icon.png"),
     autoHideMenuBar: true,
     // Barra del titolo integrata nel tema scuro: i pulsanti nativi restano,
     // il renderer disegna la zona trascinabile (.app-titlebar).

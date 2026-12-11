@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- FC Chaos: un pallone con un fulmine ritagliato (l'imprevisto). Solo i due colori dell'app. -->
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171a22"/>
+      <stop offset="1" stop-color="#08090c"/>
+    </linearGradient>
+    <radialGradient id="alone" cx="50%" cy="50%" r="50%">
+      <stop offset="0.6" stop-color="#d4ff3f" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#d4ff3f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pelle" cx="36%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#e8ff8a"/>
+      <stop offset="1" stop-color="#b4e612"/>
+    </radialGradient>
+    <clipPath id="sfera"><circle cx="512" cy="512" r="300"/></clipPath>
+    <clipPath id="fulmineArea"><circle cx="512" cy="512" r="324"/></clipPath>
+  </defs>
+
+  <rect x="40" y="40" width="944" height="944" rx="212" fill="url(#fondo)"/>
+  <rect x="40" y="40" width="944" height="944" rx="212" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="4"/>
+  <circle cx="512" cy="512" r="400" fill="url(#alone)"/>
+  <circle cx="512" cy="512" r="324" fill="#0b0c10"/>
+
+  <!-- Pallone -->
+  <g>
+      <circle cx="512" cy="512" r="300" fill="url(#pelle)"/>
+      <g clip-path="url(#sfera)">
+        <path d="M401.2 386.5 L391.4 293.0 M468.3 223.8 L594.1 296.4 M323.3 140.1 L272.5 -53.4 M426.2 129.2 L435.7 -70.5 M486.7 435.8 L572.6 397.6 M662.2 449.3 L632.0 591.5 M697.0 285.6 L865.3 177.5 M739.1 380.1 L932.0 327.4 M466.2 532.4 L529.1 602.3 M507.6 703.5 L363.1 718.7 M674.1 686.0 L828.9 812.6 M597.2 755.2 L706.9 922.4 M368.0 542.7 L321.0 624.2 M218.1 635.0 L159.0 502.2 M286.2 787.9 L213.6 974.2 M196.6 736.2 L71.5 892.2 M327.8 452.5 L235.9 433.0 M193.8 338.5 L301.8 241.3 M69.4 450.5 L-130.3 439.0 M90.9 349.3 L-96.1 278.5" fill="none" stroke="#7f9e12" stroke-width="9" stroke-linecap="round"/>
+        <g fill="#8aab14">
+          <path d="M401.2 386.5 L486.7 435.8 L466.2 532.4 L368.0 542.7 L327.8 452.5 Z"/>
+          <path d="M391.4 293.0 L301.8 241.3 L323.3 140.1 L426.2 129.2 L468.3 223.8 Z"/>
+          <path d="M572.6 397.6 L594.1 296.4 L697.0 285.6 L739.1 380.1 L662.2 449.3 Z"/>
+          <path d="M529.1 602.3 L632.0 591.5 L674.1 686.0 L597.2 755.2 L507.6 703.5 Z"/>
+          <path d="M321.0 624.2 L363.1 718.7 L286.2 787.9 L196.6 736.2 L218.1 635.0 Z"/>
+          <path d="M235.9 433.0 L159.0 502.2 L69.4 450.5 L90.9 349.3 L193.8 338.5 Z"/>
+        </g>
+      </g>
+  </g>
+
+  <!-- Fulmine ritagliato nel pallone (spazio negativo) -->
+  <g clip-path="url(#fulmineArea)">
+    <path d="M612 150 L444 520 L548 520 L412 884 L640 466 L534 466 L668 150 Z" fill="#0b0c10" stroke="#0b0c10" stroke-width="16" stroke-linejoin="round"/>
+  </g>
+</svg>
+
