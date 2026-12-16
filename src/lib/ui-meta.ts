@@ -3,6 +3,7 @@ import {
   Building2,
   Dices,
   History,
+  LayoutDashboard,
   Landmark,
   ScrollText,
   Shirt,
@@ -90,14 +91,15 @@ export const TAG_META: Record<Tag, { descrizione: string }> = {
 };
 
 export interface VoceNav {
-  href: "/" | "/rosa" | "/regole" | "/societa" | "/imprevisti" | "/storico";
+  href: "/" | "/generatore" | "/rosa" | "/regole" | "/societa" | "/imprevisti" | "/storico";
   label: string;
   breve: string;
   icona: LucideIcon;
 }
 
 export const NAV: readonly VoceNav[] = [
-  { href: "/", label: "Generatore", breve: "Genera", icona: Dices },
+  { href: "/", label: "Dashboard", breve: "Dashboard", icona: LayoutDashboard },
+  { href: "/generatore", label: "Generatore", breve: "Genera", icona: Dices },
   { href: "/rosa", label: "La Mia Rosa", breve: "Rosa", icona: Users },
   { href: "/regole", label: "Regole", breve: "Regole", icona: ScrollText },
   { href: "/societa", label: "Società", breve: "Società", icona: Building2 },

@@ -145,14 +145,16 @@ describe("Regole con il presidente in carica", () => {
     render(<RulesView />);
     expect(screen.getByTestId("stipendio-max")).toHaveTextContent("8.000 € a settimana");
     expect(screen.getByText(/Rodolfo Taccagni blocca gli stipendi/)).toBeInTheDocument();
-    const sezione = screen.getByRole("region", { name: "Presidente" });
-    expect(within(sezione).getByText("Solo prestiti.")).toBeInTheDocument();
+    // I vincoli del presidente stanno nella Società e nella Dashboard, non nelle Regole.
+    expect(screen.queryByRole("region", { name: "Presidente" })).toBeNull();
+    expect(screen.queryByText("Solo prestiti.")).toBeNull();
   });
 
   it("senza presidente valgono le regole di lega", () => {
+    st().impostaCampionato("Serie B");
     render(<RulesView />);
-    expect(screen.getByText("Nessun presidente in carica: mercato e rinnovi sono liberi.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Sorteggia il presidente/ })).toHaveAttribute("href", "/societa");
+    expect(screen.getByTestId("stipendio-max")).toHaveTextContent("15.000 € a settimana");
+    expect(screen.queryByRole("region", { name: "Presidente" })).toBeNull();
   });
 
   it("quando il blocco decade torna il tetto di lega", () => {

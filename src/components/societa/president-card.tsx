@@ -36,7 +36,7 @@ function iniziali(nome: string) {
  * Ritratto del personaggio (`portrait` della configurazione) sul colore del
  * carattere. Senza immagine, o se non si carica, mostra le iniziali.
  */
-function Ritratto({ presidente }: { presidente: Presidente }) {
+export function Ritratto({ presidente }: { presidente: Presidente }) {
   const [errore, setErrore] = useState(false);
   const classe = cn(
     "grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br ring-1 ring-inset ring-white/10",

@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" aria-label="FC Chaos — Generatore" className={cn("group flex items-center gap-2.5", className)}>
+    <Link href="/" aria-label="FC Chaos — Dashboard" className={cn("group flex items-center gap-2.5", className)}>
       {/* Marchio: scudetto obliquo "volt" */}
       <span className="slant grid h-8 w-10 place-items-center bg-primary pr-1.5 text-primary-foreground shadow-[0_0_28px_-8px_var(--color-volt)]">
         <span className="display text-[17px] italic leading-none">FC</span>
@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Navigazione principale"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-sidebar/95 backdrop-blur-md md:hidden"
       >
-        <ul className="grid grid-cols-6">
+        <ul className="grid grid-cols-7">
           {NAV.map(({ href, breve, icona: Icona }) => {
             const attivo = isAttivo(pathname, href);
             return (

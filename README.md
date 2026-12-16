@@ -4,6 +4,7 @@ App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei v
 
 ## Funzionalità
 
+- **Dashboard**: la pagina che si apre all'avvio, con il riepilogo della carriera attiva in un colpo d'occhio: presidente in carica (ritratto, vincoli, mandato, se si può cambiare), campionato con stelle dello staff e stipendio massimo, rosa, vincoli in corso, ultimi imprevisti e catalogo. Ogni riquadro porta alla sua pagina.
 - **Multi-carriera**: crea, rinomina, elimina e cambia carriera. Ogni carriera ha la sua rosa e il suo storico; il catalogo imprevisti è condiviso.
 - **La Mia Rosa**: giocatori con ruolo (POR/DIF/CEN/ATT), OVR, età e disponibilità. Importazione rapida da testo (`Nome, Ruolo, Età, OVR`) con errori segnalati riga per riga.
 - **Regole**: nella pagina **Regole** scegli il campionato della carriera. Da lì dipendono:
@@ -248,8 +249,8 @@ src/
   config/presidenti.json    le 12 carte presidente (segnaposto)
   lib/desktop.ts            ponte verso Electron (aggiornamenti)
   store/useChaosStore.ts    store Zustand persistito (skipHydration + rehydrate dopo il mount)
-  components/               shell, viste (generator, roster, events, history), UI
-  app/(app)/                route: / · /rosa · /regole · /societa · /imprevisti · /storico
+  components/               shell, viste (dashboard, generator, roster, events, history, societa), UI
+  app/(app)/                route: / (dashboard) · /generatore · /rosa · /regole · /societa · /imprevisti · /storico
 electron/
   main.js                   processo principale (finestra, protocollo app://, sicurezza)
   resolve-asset.js          mappatura URL → file dell'export statico

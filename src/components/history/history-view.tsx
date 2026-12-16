@@ -38,7 +38,7 @@ export function HistoryView() {
     const titolo = imprevisti.find((i) => i.id === nuova.imprevistoId)?.titolo ?? "Conseguenza";
     toast("Si è innescata una catena", {
       description: "«" + titolo + "» è in arrivo nel Generatore.",
-      action: { label: "Vai", onClick: () => router.push("/") },
+      action: { label: "Vai", onClick: () => router.push("/generatore") },
     });
   };
   const [filtro, setFiltro] = useState<Filtro>("In Corso");
@@ -66,7 +66,7 @@ export function HistoryView() {
           titolo="Nessun vincolo attivo"
           testo="Quando accetti un imprevisto dal Generatore, comparirà qui come vincolo da rispettare."
           azione={
-            <Button render={<Link href="/" />} nativeButton={false}>
+            <Button render={<Link href="/generatore" />} nativeButton={false}>
               <Dices /> Vai al Generatore
             </Button>
           }

@@ -1,10 +1,13 @@
+import type { Metadata } from "next";
 import { HydrationGate } from "@/components/hydration-gate";
-import { GeneratorView } from "@/components/generator/generator-view";
+import { DashboardView } from "@/components/dashboard/dashboard-view";
 
-export default function GeneratorePage() {
+export const metadata: Metadata = { title: "Dashboard · FC Chaos" };
+
+export default function DashboardPage() {
   return (
     <HydrationGate>
-      <GeneratorView />
+      <DashboardView />
     </HydrationGate>
   );
 }

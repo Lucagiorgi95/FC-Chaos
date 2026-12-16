@@ -25,6 +25,10 @@ async function salvaScreenshot(win, dir) {
   const vai = (href) => wc.executeJavaScript(`document.querySelector('a[href="${href}"]')?.click()`);
 
   await attendi(1500);
+  // L'app si apre sulla Dashboard: gli imprevisti si generano nel Generatore.
+  await scatta("0-avvio");
+  await vai("/generatore/");
+  await attendi(900);
   // Profilo vuoto: due vincoli accettati per avere uno storico da mostrare.
   for (let i = 0; i < 2; i++) {
     await wc.executeJavaScript(
@@ -61,6 +65,10 @@ async function salvaScreenshot(win, dir) {
   await attendi(180);
   fs.writeFileSync(path.join(dir, "8-societa-rotazione.png"), (await wc.capturePage()).toPNG());
   await scatta("9-societa-sorteggiata");
+
+  // Dashboard: riepilogo con il presidente in carica e i vincoli accettati.
+  await vai("/");
+  await scatta("10-dashboard");
 }
 
 module.exports = { salvaScreenshot };
