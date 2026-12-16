@@ -8,6 +8,7 @@ import {
   CATEGORIE,
   CATEGORIE_LEGACY,
   GRAVITA,
+  LEGHE,
   RUOLI,
   TAG_GIOCATORE,
   type BackupFile,
@@ -19,6 +20,7 @@ import {
   type Imprevisto,
   type Ruolo,
   type Seguito,
+  type StatoSocieta,
   type TagGiocatore,
   type VoceStorico,
 } from "@/types";
@@ -113,6 +115,26 @@ export function isVoceStorico(v: unknown): v is VoceStorico {
   );
 }
 
+const isIntMin = (v: unknown, min: number): v is number => isInt(v) && v >= min;
+
+/**
+ * Struttura dello stato della società. Non controlla che il presidente esista
+ * nella configurazione: un id sconosciuto vale come "nessun presidente".
+ */
+export function isStatoSocieta(v: unknown): v is StatoSocieta {
+  const cc = isRec(v) ? v.category_change : undefined;
+  return (
+    isRec(v) &&
+    isNonEmptyStr(v.active_president_id) &&
+    (LEGHE as readonly unknown[]).includes(v.league) &&
+    isIntMin(v.seasons_in_charge, 0) &&
+    (v.last_position === undefined || isIntMin(v.last_position, 1)) &&
+    (v.replaced_previous === undefined || typeof v.replaced_previous === "boolean") &&
+    (cc === undefined ||
+      (isRec(cc) && (cc.direction === "promotion" || cc.direction === "relegation") && isIntMin(cc.seasons_since, 0)))
+  );
+}
+
 export function isCarriera(v: unknown): v is Carriera {
   return (
     isRec(v) &&
@@ -126,7 +148,9 @@ export function isCarriera(v: unknown): v is Carriera {
     // Assente nei dati creati prima delle catene di eventi.
     (v.inArrivo === undefined || (Array.isArray(v.inArrivo) && v.inArrivo.every(isConseguenza))) &&
     // Assente nei dati creati prima delle regole staff.
-    (v.campionato === undefined || (CAMPIONATI as readonly unknown[]).includes(v.campionato))
+    (v.campionato === undefined || (CAMPIONATI as readonly unknown[]).includes(v.campionato)) &&
+    // Assente finché non viene sorteggiato il primo presidente.
+    (v.societa === undefined || isStatoSocieta(v.societa))
   );
 }
 

@@ -51,6 +51,16 @@ async function salvaScreenshot(win, dir) {
     await vai(href);
     await scatta(nome);
   }
+
+  // Società: carte coperte, rotazione durante il sorteggio, presidente in carica.
+  await vai("/societa/");
+  await scatta("7-societa-coperte");
+  await wc.executeJavaScript(
+    "[...document.querySelectorAll('button')].find(b => /sorteggia il presidente/i.test(b.textContent))?.click()",
+  );
+  await attendi(180);
+  fs.writeFileSync(path.join(dir, "8-societa-rotazione.png"), (await wc.capturePage()).toPNG());
+  await scatta("9-societa-sorteggiata");
 }
 
 module.exports = { salvaScreenshot };

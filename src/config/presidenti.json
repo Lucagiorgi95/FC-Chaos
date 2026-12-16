@@ -1,0 +1,236 @@
+{
+  "_nota": "SEGNAPOSTO: nomi, bio, profili e valori numerici sono di esempio, da sostituire e tarare. Ogni lega deve avere un presidente negative, uno neutral e uno positive. rules.salary.value (€ a settimana) deve restare strettamente sotto il tetto stipendi della lega (Serie B 15.000, Serie C 5.000, Serie D 1.500; in Serie A nessun tetto). portrait è il percorso del ritratto dentro public/ (SVG o PNG, quadrato): se manca la carta mostra le iniziali. Il file viene validato all'avvio da src/lib/presidenti.ts.",
+  "presidenti": [
+    {
+      "id": "A-neg-01",
+      "portrait": "/presidenti/A-neg-01.jpg",
+      "league": "A",
+      "tone": "negative",
+      "name": "Ottavio Spilorci",
+      "bio": "Ha fatto fortuna con i parcheggi e ha comprato il club all'asta. Legge il bilancio prima della formazione.",
+      "age": 71,
+      "nationality": "Italia",
+      "motto": "Il calcio è passione. La passione non si paga.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "loans_only" },
+        "salary": { "mode": "fixed", "scope": "whole_roster", "value": 60000 },
+        "renewals": { "mode": "last_year_only" }
+      },
+      "change_rules": { "min_seasons": 1, "allow_on_promotion": true, "allow_on_relegation": true }
+    },
+    {
+      "id": "A-neu-01",
+      "portrait": "/presidenti/A-neu-01.jpg",
+      "league": "A",
+      "tone": "neutral",
+      "name": "Giuliana Ferretti",
+      "bio": "Ex dirigente bancaria, guida il club come un'azienda: niente follie, niente drammi.",
+      "age": 54,
+      "nationality": "Italia",
+      "motto": "Prima i conti in ordine, poi i trofei.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "free", "max_permanent_per_window": 2 },
+        "salary": { "mode": "league_cap" },
+        "renewals": { "mode": "last_year_only" }
+      },
+      "change_rules": {
+        "min_seasons": 2,
+        "allow_on_promotion": true,
+        "allow_on_relegation": true,
+        "cooldown_seasons": 1
+      }
+    },
+    {
+      "id": "A-pos-01",
+      "portrait": "/presidenti/A-pos-01.jpg",
+      "league": "A",
+      "tone": "positive",
+      "name": "Viktor Stallmann",
+      "bio": "Magnate della logistica, ha promesso ai tifosi una notte europea da ricordare.",
+      "age": 48,
+      "nationality": "Germania",
+      "motto": "Voglio la Champions. Il resto è dettaglio.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "free" },
+        "salary": { "mode": "league_cap" },
+        "renewals": { "mode": "early", "max_per_season": 1 }
+      },
+      "change_rules": {
+        "min_seasons": 3,
+        "allow_on_promotion": false,
+        "allow_on_relegation": true,
+        "max_position": 4
+      }
+    },
+    {
+      "id": "B-neg-01",
+      "portrait": "/presidenti/B-neg-01.jpg",
+      "league": "B",
+      "tone": "negative",
+      "name": "Rodolfo Taccagni",
+      "bio": "Proprietario di una catena di discount. Chiama i giocatori \"dipendenti\".",
+      "age": 66,
+      "nationality": "Italia",
+      "motto": "Chi vuole i soldi vada in Serie A.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "loans_only" },
+        "salary": { "mode": "fixed", "scope": "whole_roster", "value": 8000 },
+        "renewals": { "mode": "last_year_only" }
+      },
+      "change_rules": { "min_seasons": 1, "allow_on_promotion": true, "allow_on_relegation": true }
+    },
+    {
+      "id": "B-neu-01",
+      "portrait": "/presidenti/B-neu-01.jpg",
+      "league": "B",
+      "tone": "neutral",
+      "name": "Carlo Bilancini",
+      "bio": "Commercialista della città da trent'anni. Il club è il suo unico vizio.",
+      "age": 58,
+      "nationality": "Italia",
+      "motto": "Si sale un gradino alla volta.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "free", "max_permanent_per_window": 3 },
+        "salary": { "mode": "league_cap" },
+        "renewals": { "mode": "last_year_only" }
+      },
+      "change_rules": {
+        "min_seasons": 2,
+        "allow_on_promotion": true,
+        "allow_on_relegation": true,
+        "cooldown_seasons": 1
+      }
+    },
+    {
+      "id": "B-pos-01",
+      "portrait": "/presidenti/B-pos-01.jpg",
+      "league": "B",
+      "tone": "positive",
+      "name": "Thomas Reinholt",
+      "bio": "Fondatore di una startup di videogiochi, tifoso del club fin da ragazzo.",
+      "age": 39,
+      "nationality": "Danimarca",
+      "motto": "La Serie A non è un sogno, è una scadenza.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "free" },
+        "salary": { "mode": "league_cap" },
+        "renewals": { "mode": "early", "max_per_season": 2 }
+      },
+      "change_rules": { "min_seasons": 3, "allow_on_promotion": true, "allow_on_relegation": false }
+    },
+    {
+      "id": "C-neg-01",
+      "portrait": "/presidenti/C-neg-01.jpg",
+      "league": "C",
+      "tone": "negative",
+      "name": "Gino Lesinetti",
+      "bio": "Ha rilevato il club per una cifra simbolica e intende spendere esattamente quella.",
+      "age": 63,
+      "nationality": "Italia",
+      "motto": "I campioni si fanno in casa. Gratis.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "loans_only" },
+        "salary": { "mode": "fixed", "scope": "whole_roster", "value": 3000 },
+        "renewals": { "mode": "last_year_only" }
+      },
+      "change_rules": { "min_seasons": 1, "allow_on_promotion": true, "allow_on_relegation": true }
+    },
+    {
+      "id": "C-neu-01",
+      "portrait": "/presidenti/C-neu-01.jpg",
+      "league": "C",
+      "tone": "neutral",
+      "name": "Franca Moderati",
+      "bio": "Imprenditrice tessile, sponsor storica del club prima di diventarne presidente.",
+      "age": 61,
+      "nationality": "Italia",
+      "motto": "Nessuno ci regala niente, ma nessuno ci toglie niente.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "free", "max_permanent_per_window": 4 },
+        "salary": { "mode": "league_cap" },
+        "renewals": { "mode": "last_year_only" }
+      },
+      "change_rules": { "min_seasons": 2, "allow_on_promotion": true, "allow_on_relegation": true }
+    },
+    {
+      "id": "C-pos-01",
+      "portrait": "/presidenti/C-pos-01.jpg",
+      "league": "C",
+      "tone": "positive",
+      "name": "Bruno Fiduciari",
+      "bio": "Ex centravanti del club negli anni '90, tornato da proprietario con un fondo di investitori.",
+      "age": 52,
+      "nationality": "Italia",
+      "motto": "Questa maglia mi ha dato tutto. Ora tocca a me.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "free" },
+        "salary": { "mode": "league_cap" },
+        "renewals": { "mode": "early", "max_per_season": 2 }
+      },
+      "change_rules": { "min_seasons": 3, "allow_on_promotion": true, "allow_on_relegation": false }
+    },
+    {
+      "id": "D-neg-01",
+      "portrait": "/presidenti/D-neg-01.jpg",
+      "league": "D",
+      "tone": "negative",
+      "name": "Tonino Spicci",
+      "bio": "Titolare del mobilificio che sponsorizza le maglie. Il bar dello stadio è suo.",
+      "age": 74,
+      "nationality": "Italia",
+      "motto": "Qui si gioca per la maglia, mica per lo stipendio.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "loans_only" },
+        "salary": { "mode": "fixed", "scope": "whole_roster", "value": 1000 },
+        "renewals": { "mode": "last_year_only" }
+      },
+      "change_rules": { "min_seasons": 1, "allow_on_promotion": true, "allow_on_relegation": true }
+    },
+    {
+      "id": "D-neu-01",
+      "portrait": "/presidenti/D-neu-01.jpg",
+      "league": "D",
+      "tone": "neutral",
+      "name": "Rosa Paesani",
+      "bio": "Sindaca per due mandati, ha salvato il club dal fallimento con una colletta cittadina.",
+      "age": 50,
+      "nationality": "Italia",
+      "motto": "Il club è del paese. Io lo custodisco.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "free", "max_permanent_per_window": 5 },
+        "salary": { "mode": "league_cap" },
+        "renewals": { "mode": "last_year_only" }
+      },
+      "change_rules": { "min_seasons": 2, "allow_on_promotion": true, "allow_on_relegation": true }
+    },
+    {
+      "id": "D-pos-01",
+      "portrait": "/presidenti/D-pos-01.jpg",
+      "league": "D",
+      "tone": "positive",
+      "name": "Ettore Generosi",
+      "bio": "Emigrato da giovane, ha fatto fortuna con l'export di vino e vuole riportare il club in alto.",
+      "age": 45,
+      "nationality": "Argentina",
+      "motto": "Dal campo di provincia al grande calcio. Insieme.",
+      "placeholder": true,
+      "rules": {
+        "transfers": { "mode": "free" },
+        "salary": { "mode": "league_cap" },
+        "renewals": { "mode": "early", "max_per_season": 3 }
+      },
+      "change_rules": { "min_seasons": 3, "allow_on_promotion": true, "allow_on_relegation": false }
+    }
+  ]
+}

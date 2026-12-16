@@ -261,12 +261,17 @@ function scegliGiocatore(
   return pickUniforme(liberi.length > 0 ? liberi : pool, rng);
 }
 
-function risolviTagNumerico(tag: Exclude<Tag, TagGiocatore>, rng: Rng, campionato: Campionato): string {
+function risolviTagNumerico(
+  tag: Exclude<Tag, TagGiocatore>,
+  rng: Rng,
+  campionato: Campionato,
+  tettoStipendio: number | null,
+): string {
   switch (tag) {
     case "CIFRA_M":
       return formattaCifra(estraiCifra(campionato, rng));
     case "STIPENDIO":
-      return formattaStipendio(estraiStipendio(campionato, rng));
+      return formattaStipendio(estraiStipendio(campionato, rng, tettoStipendio));
     case "PARTITE":
       return String(randomInt(PARTITE_MIN, PARTITE_MAX, rng));
   }
@@ -316,6 +321,7 @@ function prendiEreditato(
  * `ereditati`: giocatori del vincolo che ha generato questo seguito; i tag
  * giocatore li riusano (stesse persone della catena) finché ce ne sono.
  * `campionato`: calibra le cifre ({CIFRA_M}, {STIPENDIO}) sull'importanza della lega.
+ * `tettoStipendio`: tetto effettivo (lega e presidente); {STIPENDIO} non lo supera mai.
  */
 export function risolviImprevisto(
   imprevisto: Imprevisto,
@@ -323,6 +329,7 @@ export function risolviImprevisto(
   rng: Rng = Math.random,
   ereditati: readonly GiocatoreEreditato[] = [],
   campionato: Campionato = CAMPIONATO_DEFAULT,
+  tettoStipendio: number | null = null,
 ): ImprevistoRisolto {
   const usati = new Set<string>();
   const avvisi = new Set<string>();
@@ -340,7 +347,7 @@ export function risolviImprevisto(
       }
       return risolviTagGiocatore(tok.tag, rosa, usati, avvisi, rng);
     }
-    return { tipo: "tag", tag: tok.tag, valore: risolviTagNumerico(tok.tag, rng, campionato) };
+    return { tipo: "tag", tag: tok.tag, valore: risolviTagNumerico(tok.tag, rng, campionato, tettoStipendio) };
   });
 
   return {
@@ -417,7 +424,8 @@ export function generaImprevisto(
   rng: Rng = Math.random,
   campionato: Campionato = CAMPIONATO_DEFAULT,
   esclusi: ReadonlySet<string> = new Set(),
+  tettoStipendio: number | null = null,
 ): ImprevistoRisolto | null {
   const imp = estraiImprevisto(imprevisti, filtro, rng, esclusi);
-  return imp ? risolviImprevisto(imp, rosa, rng, [], campionato) : null;
+  return imp ? risolviImprevisto(imp, rosa, rng, [], campionato, tettoStipendio) : null;
 }

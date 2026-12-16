@@ -22,6 +22,7 @@ import {
 } from "@/lib/chaos-engine";
 import { CATEGORIA_META, GRAVITA_META } from "@/lib/ui-meta";
 import { campionatoDi } from "@/lib/staff";
+import { regoleCarriera } from "@/lib/societa";
 import { cn } from "@/lib/utils";
 import {
   CATEGORIE,
@@ -63,7 +64,15 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
   const risultatoValido = risultato && imprevisti.some((i) => i.id === risultato.imprevisto.id);
 
   const genera = () => {
-    const r = generaImprevisto(imprevisti, carriera.rosa, filtro, Math.random, campionatoDi(carriera), inCorsoIds);
+    const r = generaImprevisto(
+      imprevisti,
+      carriera.rosa,
+      filtro,
+      Math.random,
+      campionatoDi(carriera),
+      inCorsoIds,
+      regoleCarriera(carriera).tettoStipendio,
+    );
     if (!r) return;
     clearTimeout(timer.current);
     setRisultato(null);
@@ -89,7 +98,14 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
     if (!imp) return;
     clearTimeout(timer.current);
     setRisultato({
-      ...risolviImprevisto(imp, carriera.rosa, Math.random, c.giocatori, campionatoDi(carriera)),
+      ...risolviImprevisto(
+        imp,
+        carriera.rosa,
+        Math.random,
+        c.giocatori,
+        campionatoDi(carriera),
+        regoleCarriera(carriera).tettoStipendio,
+      ),
       origine: { conseguenzaId: c.id, titolo: c.origineTitolo },
     });
     setVersione(0);

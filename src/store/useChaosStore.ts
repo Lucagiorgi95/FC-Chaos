@@ -6,6 +6,17 @@ import { carrieraDefault, imprevistiDefault, IMPREVISTI_DEFAULT } from "@/lib/se
 import { giocatoriDaSegmenti, tiraSeguito } from "@/lib/chaos-engine";
 import { collegaSeguiti, type RigaImprevistoCsv } from "@/lib/events-csv";
 import { trovaPacchetto } from "@/lib/packs";
+import { campionatoDi } from "@/lib/staff";
+import {
+  chiudiStagione as chiudiStagioneSocieta,
+  isVincoloPresidente,
+  registraCambioCategoria,
+  sorteggia,
+  statoValido,
+  vincoloAdeguamento,
+  type EsitoStagione,
+  type RisultatoSorteggio,
+} from "@/lib/societa";
 import {
   clampInt,
   ETA_MAX,
@@ -16,6 +27,7 @@ import {
   OVERALL_MIN,
   pulisciCatene,
   validaBackup,
+  type Esito,
 } from "@/lib/validation";
 import type {
   BackupFile,
@@ -28,6 +40,8 @@ import type {
   ImprevistoRisolto,
   NuovoGiocatore,
   NuovoImprevisto,
+  Rng,
+  StatoSocieta,
   VoceStorico,
 } from "@/types";
 
@@ -86,6 +100,16 @@ export interface ChaosActions {
   scartaConseguenza: (id: string) => void;
   eliminaVoceStorico: (id: string) => void;
 
+  // Società (carriera attiva)
+  /**
+   * Sorteggia il presidente nel campionato attuale, se le condizioni di cambio
+   * lo permettono. Chiude i blocchi stipendi del presidente uscente e, se il
+   * nuovo blocca gli stipendi, aggiunge il vincolo di adeguamento nello storico.
+   */
+  sorteggiaPresidente: (rng?: Rng) => Esito<RisultatoSorteggio>;
+  /** Chiude la stagione: stagioni di mandato, posizione e, con promozione o retrocessione, nuovo campionato. */
+  chiudiStagione: (r: { posizione: number; esito: EsitoStagione }) => Esito<{ campionato: Campionato }>;
+
   // Backup
   esportaStato: () => BackupFile;
   importaStato: (raw: unknown) => { ok: true } | { ok: false; errore: string };
@@ -119,6 +143,13 @@ function normalizzaImprevisto(i: NuovoImprevisto): NuovoImprevisto {
 
 function nuovaConseguenza(imprevistoId: string, origineTitolo: string, giocatori: GiocatoreEreditato[]): ConseguenzaInArrivo {
   return { id: nuovoId("seg"), imprevistoId, origineTitolo, giocatori, creataIl: new Date().toISOString() };
+}
+
+/** Sostituisce lo stato della società (undefined = nessun presidente). */
+function conSocieta(c: Carriera, societa: StatoSocieta | undefined): Carriera {
+  const { societa: _vecchia, ...resto } = c;
+  void _vecchia;
+  return societa ? { ...resto, societa } : resto;
 }
 
 /** Applica `fn` alla sola carriera attiva. */
@@ -174,7 +205,11 @@ export const useChaosStore = create<ChaosState>()(
         if (get().carriere.some((c) => c.id === id)) set({ carrieraAttivaId: id });
       },
 
-      impostaCampionato: (campionato) => set((s) => suCarrieraAttiva(s, (c) => ({ ...c, campionato }))),
+      // Un cambio di campionato è una promozione o retrocessione anche per la società.
+      impostaCampionato: (campionato) =>
+        set((s) =>
+          suCarrieraAttiva(s, (c) => conSocieta({ ...c, campionato }, registraCambioCategoria(c.societa, campionato))),
+        ),
 
       // --- Rosa ------------------------------------------------------------
       aggiungiGiocatore: (g) => get().aggiungiGiocatori([g])[0],
@@ -320,6 +355,52 @@ export const useChaosStore = create<ChaosState>()(
 
       eliminaVoceStorico: (id) =>
         set((s) => suCarrieraAttiva(s, (c) => ({ ...c, storico: c.storico.filter((v) => v.id !== id) }))),
+
+      // --- Società ---------------------------------------------------------
+      sorteggiaPresidente: (rng = Math.random) => {
+        const carriera = selezionaCarrieraAttiva(get());
+        const campionato = campionatoDi(carriera);
+        const esito = sorteggia(carriera.societa, campionato, rng);
+        if (!esito.ok) return esito;
+        const adeguamento = vincoloAdeguamento(esito.dati.presidente, campionato);
+        const nuovoVincolo: VoceStorico[] = adeguamento
+          ? [
+              {
+                id: nuovoId("sto"),
+                ...adeguamento,
+                categoria: "Società & Finanze",
+                gravita: "Media",
+                stato: "In Corso",
+                accettatoIl: new Date().toISOString(),
+                seguitoValutato: true,
+              },
+            ]
+          : [];
+        set((s) =>
+          suCarrieraAttiva(s, (c) => ({
+            ...conSocieta(c, esito.dati.stato),
+            storico: [
+              ...nuovoVincolo,
+              // Il blocco del presidente uscente decade: il suo vincolo è completato.
+              ...c.storico.map((v) =>
+                isVincoloPresidente(v.imprevistoId) && v.stato === "In Corso"
+                  ? { ...v, stato: "Completato" as const, seguitoValutato: true }
+                  : v,
+              ),
+            ],
+          })),
+        );
+        return esito;
+      },
+
+      chiudiStagione: (r) => {
+        const carriera = selezionaCarrieraAttiva(get());
+        const esito = chiudiStagioneSocieta(statoValido(carriera.societa), campionatoDi(carriera), r);
+        if (!esito.ok) return esito;
+        const { stato, campionato } = esito.dati;
+        set((s) => suCarrieraAttiva(s, (c) => conSocieta({ ...c, campionato }, stato)));
+        return { ok: true, dati: { campionato } };
+      },
 
       // --- Backup ----------------------------------------------------------
       esportaStato: () => {

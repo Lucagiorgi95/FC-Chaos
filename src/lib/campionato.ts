@@ -60,6 +60,15 @@ export function estraiCifra(campionato: Campionato, rng: Rng = Math.random): num
   return estrai(FASCIA_CIFRA[campionato], rng);
 }
 
-export function estraiStipendio(campionato: Campionato, rng: Rng = Math.random): number {
-  return estrai(FASCIA_STIPENDIO[campionato], rng);
+/**
+ * `tetto`: limite ulteriore (es. stipendi bloccati dal presidente). La fascia
+ * viene tagliata lì, così la cifra non lo supera mai.
+ */
+export function estraiStipendio(campionato: Campionato, rng: Rng = Math.random, tetto: number | null = null): number {
+  const fascia = FASCIA_STIPENDIO[campionato];
+  if (tetto === null || tetto >= fascia.max) return estrai(fascia, rng);
+  const max = Math.floor(tetto / fascia.passo) * fascia.passo;
+  // Blocco sotto la fascia o sotto il passo: si usa esattamente il blocco.
+  if (max < fascia.min || max <= 0) return tetto;
+  return estrai({ ...fascia, max }, rng);
 }

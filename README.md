@@ -10,6 +10,7 @@ App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei v
   - le stelle di osservatori e preparatori, al massimo: **Serie A 4–5 · Serie B 3–4 · Serie C 2–3 · Serie D 1–2**;
   - lo stipendio massimo per singolo giocatore: **Serie A nessun limite · Serie B 15.000 € · Serie C 5.000 € · Serie D 1.500 €** a settimana;
   - le cifre degli imprevisti (`{CIFRA_M}`, `{STIPENDIO}`), calibrate sull'importanza del campionato.
+- **Società**: un presidente alla volta per carriera, sorteggiato tra le 3 carte del campionato (vedi [Presidenti](#presidenti)).
 - **Imprevisti**: editor con pulsanti rapidi per i tag dinamici e anteprima. **Import da CSV** con anteprima, errori per riga e duplicati saltati; export del catalogo in CSV.
 - **Generatore**: filtro solo per categoria. La gravità viene estratta con pesi **Bassa 65 · Media 27 · Catastrofica 8**, normalizzati sulle gravità presenti nella categoria. Card "Breaking News" con animazione slot, tag risolti evidenziati, *Risorteggia giocatore*, *Accetta* e *Scarta*. Un imprevisto accettato esce dal mazzo finché il suo vincolo è *In Corso*: torna estraibile solo dopo averlo segnato come *Completato* nello storico.
 - **Pacchetti a tema**: in **Imprevisti → Pacchetti** puoi installare con un clic *Neopromossa*, *Big europea* e *Club in crisi* (11 imprevisti ciascuno, con catene già collegate). Reinstallare aggiunge solo quelli mancanti senza toccare le tue modifiche. Rimuovere un pacchetto elimina i suoi imprevisti e le conseguenze in arrivo, non lo storico.
@@ -41,6 +42,26 @@ Nel form di un imprevisto, la sezione **Catena di eventi** permette di collegare
 Quando la catena scatta, il seguito compare nel Generatore sotto **Conseguenze in arrivo**. Con *Rivela* lo vedi subito, senza estrazione. Il seguito **eredita i giocatori**: un `{TITOLARE}` che riceve un'offerta sarà lo stesso `{GIOCATORE}` che poi chiede la cessione, se è ancora in rosa. Se scarti una conseguenza, esce dalla coda.
 
 Esempio: *Offerta per {TITOLARE}* → (all'accettazione, 40%) → *{GIOCATORE} chiede la cessione* (solo seguito).
+
+## Presidenti
+
+Nella pagina **Società** ogni campionato ha 3 presidenti: uno **Negativo**, uno **Neutro** e uno **Positivo**. Ne è in carica uno alla volta e le sue regole si sommano a quelle del campionato (pagina Regole e tag `{STIPENDIO}`).
+
+| Carattere | Mercato | Stipendi | Rinnovi |
+| --- | --- | --- | --- |
+| Negativo | Solo prestiti | Bloccati sotto il tetto di lega, su tutta la rosa | Solo nell'ultimo anno di contratto |
+| Neutro | Acquisti liberi con un massimo per finestra | Liberi fino al tetto di lega | Solo nell'ultimo anno di contratto |
+| Positivo | Acquisti liberi | Liberi fino al tetto di lega | In più, alcuni rinnovi anticipati a stagione |
+
+Il budget di mercato non è mai toccato dai presidenti.
+
+- **Sorteggio**: il primo, e quello dopo un cambio di campionato, è tra 3 carte (1 su 3). Il re-roll nello stesso campionato esclude il presidente in carica (1 su 2).
+- **Cambio**: ogni carta ha le sue condizioni (`change_rules`): stagioni minime di mandato, attesa dopo un cambio, obiettivo di classifica, promozione/retrocessione. Finché non sono rispettate il sorteggio è bloccato e la pagina dice perché; il presidente resta in carica anche dopo una promozione o retrocessione.
+- **Chiudi stagione**: registra la posizione finale e l'eventuale promozione o retrocessione, che aggiorna da sola il campionato della carriera. Anche cambiare campionato dalla pagina Regole conta come cambio di categoria.
+- **Stipendi bloccati**: quando arriva un presidente che blocca gli stipendi, nello Storico compare un vincolo: chi guadagna di più tiene il contratto fino al rinnovo o alla cessione, ma nessun acquisto o rinnovo può superare il blocco. Quando il presidente se ne va il vincolo si completa e si torna liberi fino al tetto di lega (o al blocco del nuovo presidente).
+- **Trattative in corso**: gli affari già chiusi restano validi; le regole del nuovo presidente valgono dalla trattativa successiva.
+
+Le 12 carte sono in [`src/config/presidenti.json`](src/config/presidenti.json): nomi, testi e valori sono **segnaposto** da sostituire e tarare. Ogni carta ha un ritratto in stile cartoon 3D (`portrait`, es. `/presidenti/A-neg-01.jpg` in `public/`): puoi sostituirlo con un'immagine quadrata SVG, PNG, JPG o WebP (i prompt per generarli con un'IA di immagini sono in [`src/config/presidenti-ritratti-prompt.md`](src/config/presidenti-ritratti-prompt.md)); se manca, la carta mostra le iniziali. Il file è validato all'avvio (un presidente per carattere in ogni lega, stipendio bloccato strettamente sotto il tetto di lega, nessun vincolo fuori da `transfers`, `salary`, `renewals`).
 
 ## Creare imprevisti con un file CSV
 
@@ -222,10 +243,13 @@ src/
   lib/validation.ts         validazione runtime (backup JSON)
   lib/seed.ts               12 imprevisti di esempio + rosa demo di fantasia
   lib/packs.ts              pacchetti di imprevisti a tema
+  lib/presidenti.ts         catalogo presidenti: caricamento e validazione della configurazione
+  lib/societa.ts            sorteggio, condizioni di cambio, fine stagione, regole effettive (puro, RNG iniettabile)
+  config/presidenti.json    le 12 carte presidente (segnaposto)
   lib/desktop.ts            ponte verso Electron (aggiornamenti)
   store/useChaosStore.ts    store Zustand persistito (skipHydration + rehydrate dopo il mount)
   components/               shell, viste (generator, roster, events, history), UI
-  app/(app)/                route: / · /rosa · /imprevisti · /storico
+  app/(app)/                route: / · /rosa · /regole · /societa · /imprevisti · /storico
 electron/
   main.js                   processo principale (finestra, protocollo app://, sicurezza)
   resolve-asset.js          mappatura URL → file dell'export statico

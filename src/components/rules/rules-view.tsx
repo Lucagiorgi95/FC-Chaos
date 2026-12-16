@@ -1,12 +1,16 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Banknote, Binoculars, Dumbbell, Star, type LucideIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { ListaVincoli } from "@/components/societa/lista-vincoli";
+import { ToneBadge } from "@/components/societa/president-card";
 import { Segmented } from "@/components/segmented";
 import { useCarrieraAttiva, useChaosStore } from "@/store/useChaosStore";
-import { formattaStipendio, STIPENDIO_MAX } from "@/lib/campionato";
+import { formattaStipendio } from "@/lib/campionato";
 import { campionatoDi, fasciaStelle, RUOLI_STAFF, type RuoloStaff } from "@/lib/staff";
+import { descriviRegole, regoleCarriera } from "@/lib/societa";
 import { CAMPIONATI } from "@/types";
 
 const ICONA: Record<RuoloStaff, LucideIcon> = { Osservatori: Binoculars, Preparatori: Dumbbell };
@@ -46,7 +50,9 @@ export function RulesView() {
   const carriera = useCarrieraAttiva();
   const campionato = campionatoDi(carriera);
   const { min, max } = fasciaStelle(campionato);
-  const tetto = STIPENDIO_MAX[campionato];
+  // Tetto effettivo: campionato e, se blocca gli stipendi, presidente in carica.
+  const { presidente, tettoLega, bloccoPresidente, tettoStipendio: tetto } = regoleCarriera(carriera);
+  const bloccato = bloccoPresidente !== null && presidente !== null;
 
   return (
     <>
@@ -104,9 +110,13 @@ export function RulesView() {
           id="regole-stipendi"
           titolo="Stipendi"
           testo={
-            tetto === null
-              ? `In ${campionato} non c'è limite allo stipendio dei giocatori.`
-              : `In ${campionato} nessun giocatore può guadagnare più di ${formattaStipendio(tetto)}.`
+            bloccato
+              ? `${presidente.name} blocca gli stipendi: nessun acquisto o rinnovo sopra ${formattaStipendio(tetto!)}${
+                  tettoLega === null ? "" : ` (tetto della ${campionato}: ${formattaStipendio(tettoLega)})`
+                }.`
+              : tetto === null
+                ? `In ${campionato} non c'è limite allo stipendio dei giocatori.`
+                : `In ${campionato} nessun giocatore può guadagnare più di ${formattaStipendio(tetto)}.`
           }
         >
           <div className={`mt-4 ${RIGA}`}>
@@ -116,6 +126,26 @@ export function RulesView() {
               {tetto === null ? "Nessun limite" : formattaStipendio(tetto)}
             </span>
           </div>
+        </Sezione>
+
+        <Sezione
+          id="regole-presidente"
+          titolo="Presidente"
+          testo={
+            presidente ? (
+              <>
+                Vincoli di <span className="font-semibold text-foreground">{presidente.name}</span>{" "}
+                <ToneBadge presidente={presidente} className="ml-1 align-middle" />
+              </>
+            ) : (
+              "Nessun presidente in carica: mercato e rinnovi sono liberi."
+            )
+          }
+        >
+          {presidente && <ListaVincoli className="mt-4" vincoli={descriviRegole(presidente, campionato)} />}
+          <Link href="/societa" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">
+            {presidente ? "Vai alla Società" : "Sorteggia il presidente nella Società"}
+          </Link>
         </Sezione>
       </div>
     </>
