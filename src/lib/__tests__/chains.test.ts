@@ -271,6 +271,39 @@ describe("store: catene", () => {
     expect(attiva().inArrivo).toEqual([]);
   });
 
+  it("migra dalla versione 3: titoli salvati con i tag e imprevisti di più partite", async () => {
+    const v3 = statoIniziale();
+    const [g] = v3.carriere[0].rosa;
+    const voce = {
+      id: "s1",
+      imprevistoId: "x",
+      testo: "testo",
+      categoria: "Calciomercato",
+      gravita: "Media",
+      stato: "In Corso",
+      accettatoIl: "",
+    };
+    const storico = [
+      { ...voce, titolo: "Assalto finale per {TITOLARE}", giocatori: [{ tag: "TITOLARE", giocatoreId: g.id }] },
+      { ...voce, id: "s2", titolo: "Offerta per {GIOVANE}" },
+    ];
+    const crociato = {
+      id: "pk-neopromossa-11",
+      titolo: "Crociato rotto",
+      descrizione: "{TITOLARE} si rompe il crociato in allenamento: è indisponibile fino alla prossima finestra di mercato.",
+      categoria: "Partita & Spogliatoio",
+      gravita: "Catastrofica",
+      pacchetto: "neopromossa",
+    };
+    const modificato = { ...crociato, id: "pk-neopromossa-03", descrizione: "Testo mio" };
+    const stato = { ...v3, carriere: [{ ...v3.carriere[0], storico }], imprevisti: [crociato, modificato] };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: stato, version: 3 }));
+    await useChaosStore.persist.rehydrate();
+    expect(attiva().storico.map((v) => v.titolo)).toEqual([`Assalto finale per ${g.nome}`, "Offerta per un giovane"]);
+    expect(st().imprevisti[0].descrizione).toContain("per la prossima partita");
+    expect(st().imprevisti[1]).toEqual(modificato);
+  });
+
   it("migra i dati salvati con la versione 1 (senza inArrivo)", async () => {
     const v1 = statoIniziale();
     const senzaCoda = v1.carriere.map(({ inArrivo: _x, ...c }) => {

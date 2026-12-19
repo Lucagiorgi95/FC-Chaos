@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Link2 } from "lucide-react";
 import { Segmented } from "@/components/segmented";
 import { DescrizioneConTag } from "@/components/tag-text";
+import { limitaPartite } from "@/lib/chaos-engine";
 import { GRAVITA_META, TAG_META } from "@/lib/ui-meta";
 import { cn } from "@/lib/utils";
 import {
@@ -107,7 +108,7 @@ function EventForm({ onOpenChange, imprevisto, catalogo = [], onSalva }: Props) 
     >
       <DialogHeader>
         <DialogTitle>{imprevisto ? "Modifica imprevisto" : "Nuovo imprevisto"}</DialogTitle>
-        <DialogDescription>Usa i tag dinamici: verranno sostituiti al momento dell&apos;estrazione.</DialogDescription>
+        <DialogDescription>Usa i tag dinamici, anche nel titolo: verranno sostituiti al momento dell&apos;estrazione.</DialogDescription>
       </DialogHeader>
 
       <div className="grid gap-2">
@@ -143,13 +144,13 @@ function EventForm({ onOpenChange, imprevisto, catalogo = [], onSalva }: Props) 
           rows={4}
           maxLength={400}
           value={descrizione}
-          placeholder="Es. {GIOCATORE} si presenta in ritardo: fuori per {PARTITE} partite."
+          placeholder="Es. {GIOCATORE} si presenta in ritardo: salta la prossima partita."
           onChange={(e) => setDescrizione(e.target.value)}
         />
         {descrizione.trim() && (
           <p className="rounded-lg bg-white/[0.03] px-3 py-2 text-sm leading-relaxed text-muted-foreground">
             <span className="mr-1.5 text-[10px] font-bold uppercase tracking-widest text-primary">Anteprima</span>
-            <DescrizioneConTag testo={descrizione} />
+            <DescrizioneConTag testo={limitaPartite(descrizione, categoria)} />
           </p>
         )}
       </div>

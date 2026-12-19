@@ -74,6 +74,8 @@ interface PromptDialogProps {
   valoreIniziale?: string;
   placeholder?: string;
   conferma?: string;
+  /** Altri campi, sotto quello di testo. */
+  children?: ReactNode;
   onConferma: (valore: string) => void;
 }
 
@@ -97,6 +99,7 @@ function PromptForm({
   valoreIniziale = "",
   placeholder,
   conferma = "Salva",
+  children,
   onConferma,
 }: PromptDialogProps) {
   const [valore, setValore] = useState(valoreIniziale);
@@ -126,6 +129,7 @@ function PromptForm({
           onChange={(e) => setValore(e.target.value)}
         />
       </div>
+      {children}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
           Annulla

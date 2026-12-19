@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   CIFRA_MAX,
   CIFRA_MIN,
-  PARTITE_MAX,
-  PARTITE_MIN,
   PESI_GRAVITA,
   SEGNAPOSTO_ROSA_VUOTA,
   contieneTagGiocatore,
@@ -12,7 +10,9 @@ import {
   estraiTag,
   filtraPerCategoria,
   generaImprevisto,
+  giocatoriCoinvolti,
   imprevistiInCorso,
+  limitaPartite,
   pickPesato,
   poolEstraibile,
   poolPerTag,
@@ -21,6 +21,7 @@ import {
   risolviImprevisto,
   risorteggiaGiocatori,
   titolari,
+  titoloGenerico,
   tokenizza,
 } from "@/lib/chaos-engine";
 import type { Categoria, Giocatore, Gravita, Imprevisto } from "@/types";
@@ -217,13 +218,10 @@ describe("parser dei tag", () => {
     }
   });
 
-  it("{PARTITE} produce un intero tra 1 e 5", () => {
+  it("{PARTITE} vale sempre 1", () => {
     const rng = creaRng(6);
-    for (let i = 0; i < 300; i++) {
-      const n = Number(risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "{PARTITE}"), rosa, rng).testo);
-      expect(Number.isInteger(n)).toBe(true);
-      expect(n).toBeGreaterThanOrEqual(PARTITE_MIN);
-      expect(n).toBeLessThanOrEqual(PARTITE_MAX);
+    for (let i = 0; i < 50; i++) {
+      expect(risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "{PARTITE}"), rosa, rng).testo).toBe("1");
     }
   });
 
@@ -298,7 +296,7 @@ describe("parser dei tag", () => {
 
   it("il testo finale concatena i segmenti risolti", () => {
     const r = risolviImprevisto(imp("Bassa", "Partita & Spogliatoio", "Fuori {PARTITE} gare."), rosa, () => 0);
-    expect(r.testo).toBe("Fuori 1 gare.");
+    expect(r.testo).toBe("Fuori 1 gara.");
     expect(r.haTagGiocatore).toBe(false);
   });
 });
@@ -385,5 +383,89 @@ describe("imprevisti in corso", () => {
     const a = imp("Bassa");
     expect(generaImprevisto([a], rosa, "Tutte", creaRng(1), undefined, imprevistiInCorso([{ imprevistoId: a.id, stato: "In Corso" }]))).toBeNull();
     expect(generaImprevisto([a], rosa, "Tutte", creaRng(1), undefined, imprevistiInCorso([{ imprevistoId: a.id, stato: "Completato" }]))?.imprevisto.id).toBe(a.id);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Durata massima: una partita
+// ---------------------------------------------------------------------------
+
+describe("limitaPartite", () => {
+  const P = "Partita & Spogliatoio" as const;
+
+  it.each([
+    ["titolare nelle prossime {PARTITE} partite.", "titolare nella prossima partita."],
+    ["Nelle prossime 3 gare niente cambi.", "Nella prossima gara niente cambi."],
+    ["fuori per le prossime due partite di fila", "fuori per la prossima partita"],
+    ["squalificato per {PARTITE} partite", "squalificato per {PARTITE} partita"],
+    ["squalificato per 4 giornate", "squalificato per 1 giornata"],
+    ["{GIOCATORE} salta tre partite consecutive", "{GIOCATORE} salta 1 partita"],
+  ])("%s → %s", (prima, dopo) => {
+    expect(limitaPartite(prima, P)).toBe(dopo);
+  });
+
+  it("non tocca testi che non sono durate in partite", () => {
+    for (const t of ["salta la prossima partita", "se vinci 3 partite", "per le prossime due finestre di mercato"]) {
+      expect(limitaPartite(t, P)).toBe(t);
+    }
+  });
+
+  it("fuori dalla categoria Partita limita solo il tag, non i numeri scritti a mano", () => {
+    expect(limitaPartite("per 3 partite", "Società & Finanze")).toBe("per 3 partite");
+    expect(limitaPartite("nelle prossime {PARTITE} partite", "Società & Finanze")).toBe("nella prossima partita");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Tag nel titolo
+// ---------------------------------------------------------------------------
+
+describe("tag nel titolo", () => {
+  const rosa = Array.from({ length: 16 }, (_, i) => gioc(`t${i}`, 90 - i, 25));
+  const conTitolo = (titolo: string, descrizione: string): Imprevisto => ({
+    ...imp("Media", "Calciomercato", descrizione),
+    titolo,
+  });
+  const assalto = conTitolo(
+    "Assalto finale per {TITOLARE}",
+    "Se ricevi un'offerta superiore a {CIFRA_M} per {TITOLARE}, devi accettarla senza negoziare.",
+  );
+
+  it("prende lo stesso giocatore della descrizione", () => {
+    const rng = creaRng(21);
+    for (let i = 0; i < 50; i++) {
+      const r = risolviImprevisto(assalto, rosa, rng);
+      const nome = r.segmenti.find((s) => s.tipo === "tag" && s.tag === "TITOLARE")!.valore;
+      expect(r.titolo).toBe(`Assalto finale per ${nome}`);
+    }
+  });
+
+  it("segue il giocatore quando viene risorteggiato", () => {
+    const r1 = risolviImprevisto(assalto, rosa, creaRng(1));
+    const r2 = risorteggiaGiocatori(r1, rosa, creaRng(2));
+    expect(r2.titolo).not.toBe(r1.titolo);
+    expect(r2.testo).toContain(r2.titolo.replace("Assalto finale per ", ""));
+  });
+
+  it("più giocatori: ogni comparsa segue quella corrispondente della descrizione", () => {
+    const r = risolviImprevisto(conTitolo("{GIOCATORE} contro {GIOCATORE}", "{GIOCATORE} e {GIOCATORE} litigano."), rosa, creaRng(3));
+    const nomi = r.segmenti.filter((s) => s.tipo === "tag").map((s) => s.valore);
+    expect(r.titolo).toBe(`${nomi[0]} contro ${nomi[1]}`);
+  });
+
+  it("un tag presente solo nel titolo viene risolto, risorteggiato e registrato tra i coinvolti", () => {
+    const r1 = risolviImprevisto(conTitolo("Caos per {GIOCATORE}", "Nessun acquisto."), rosa, creaRng(4));
+    expect(r1.titolo).toMatch(/^Caos per Giocatore t/);
+    expect(r1.haTagGiocatore).toBe(true);
+    expect(giocatoriCoinvolti(r1)).toHaveLength(1);
+    expect(risorteggiaGiocatori(r1, rosa, creaRng(5)).titolo).not.toBe(r1.titolo);
+  });
+
+  it("i giocatori presenti in titolo e descrizione non sono contati due volte", () => {
+    expect(giocatoriCoinvolti(risolviImprevisto(assalto, rosa, creaRng(6)))).toHaveLength(1);
+  });
+
+  it("prima dell'estrazione il titolo usa un nome generico", () => {
+    expect(titoloGenerico("Assalto finale per {TITOLARE}")).toBe("Assalto finale per un titolare");
   });
 });

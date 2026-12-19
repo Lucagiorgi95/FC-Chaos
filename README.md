@@ -5,7 +5,7 @@ App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei v
 ## Funzionalità
 
 - **Dashboard**: la pagina che si apre all'avvio, con il riepilogo della carriera attiva in un colpo d'occhio: presidente in carica (ritratto, vincoli, mandato, se si può cambiare), campionato con stelle dello staff e stipendio massimo, rosa, vincoli in corso, ultimi imprevisti e catalogo. Ogni riquadro porta alla sua pagina.
-- **Multi-carriera**: crea, rinomina, elimina e cambia carriera. Ogni carriera ha la sua rosa e il suo storico; il catalogo imprevisti è condiviso.
+- **Multi-carriera**: crea (scegliendo il campionato di partenza), rinomina, elimina e cambia carriera. Ogni carriera ha la sua rosa e il suo storico; il catalogo imprevisti è condiviso.
 - **La Mia Rosa**: giocatori con ruolo (POR/DIF/CEN/ATT), OVR, età e disponibilità. Importazione rapida da testo (`Nome, Ruolo, Età, OVR`) con errori segnalati riga per riga.
 - **Regole**: nella pagina **Regole** scegli il campionato della carriera. Da lì dipendono:
   - le stelle di osservatori e preparatori, al massimo: **Serie A 4–5 · Serie B 3–4 · Serie C 2–3 · Serie D 1–2**;
@@ -28,7 +28,11 @@ App desktop (Electron) che genera **imprevisti** per la Modalità Carriera dei v
 | `{GIOVANE}` | Under 21, preferendo i disponibili (fallback: `{GIOCATORE}` con avviso) |
 | `{CIFRA_M}` | Cifra in base al campionato: Serie A 5–50M €, Serie B 1–10M €, Serie C 100K–1M €, Serie D 10K–100K € |
 | `{STIPENDIO}` | Stipendio settimanale in base al campionato, mai sopra il tetto: Serie A 20.000–200.000 €, Serie B 5.000–15.000 €, Serie C 1.500–5.000 €, Serie D 300–1.500 € (es. `1.500 € a settimana`) |
-| `{PARTITE}` | Intero tra 1 e 5 |
+| `{PARTITE}` | Sempre 1: gli imprevisti partita durano al massimo una partita |
+
+I tag funzionano anche nel **titolo**: prendono lo stesso valore che hanno nella descrizione (es. *Assalto finale per {TITOLARE}*).
+
+Le durate in partite sono riportate a una sola: "nelle prossime {PARTITE} partite" diventa "nella prossima partita". Negli imprevisti *Partita & Spogliatoio* vale anche per i numeri scritti a mano ("per 3 partite").
 
 Se un tag compare più volte nello stesso imprevisto (es. `{GIOCATORE} litiga con {GIOCATORE}`), l'app sceglie giocatori diversi quando la rosa lo permette. I tag scritti in modo diverso, come `{ALLENATORE}`, restano testo normale.
 
@@ -56,6 +60,7 @@ Nella pagina **Società** ogni campionato ha 3 presidenti: uno **Negativo**, uno
 
 Il budget di mercato non è mai toccato dai presidenti.
 
+- **Campionato di partenza**: finché non c'è un presidente lo scegli liberamente, alla creazione della carriera o nella pagina Società. Dal primo sorteggio in poi cambia con promozioni e retrocessioni.
 - **Sorteggio**: il primo, e quello dopo un cambio di campionato, è tra 3 carte (1 su 3). Il re-roll nello stesso campionato esclude il presidente in carica (1 su 2).
 - **Cambio**: ogni carta ha le sue condizioni (`change_rules`): stagioni minime di mandato, attesa dopo un cambio, obiettivo di classifica, promozione/retrocessione. Finché non sono rispettate il sorteggio è bloccato e la pagina dice perché; il presidente resta in carica anche dopo una promozione o retrocessione.
 - **Chiudi stagione**: registra la posizione finale e l'eventuale promozione o retrocessione, che aggiorna da sola il campionato della carriera. Anche cambiare campionato dalla pagina Regole conta come cambio di categoria.
@@ -99,7 +104,7 @@ titolo,descrizione,categoria,gravita
 Offerta indecente,"Un club rivale offre {CIFRA_M} per {TITOLARE}: se l'offerta arriva davvero, sei obbligato ad accettarla.",Calciomercato,Media
 Febbre prima del match,{GIOCATORE} si sveglia con la febbre: non può essere convocato per la prossima partita.,Partita & Spogliatoio,Bassa
 Bilancio in rosso,Il presidente impone di vendere giocatori per almeno {CIFRA_M} entro la prossima finestra di mercato.,Società & Finanze,Catastrofica
-Il giovane scalpita,"{GIOVANE} chiede spazio, altrimenti chiederà la cessione: deve giocare almeno 30 minuti nelle prossime {PARTITE} partite.",Partita & Spogliatoio,Bassa
+Il giovane scalpita,"{GIOVANE} chiede spazio, altrimenti chiederà la cessione: deve giocare almeno 30 minuti nella prossima partita.",Partita & Spogliatoio,Bassa
 ```
 
 Con *Esporta catalogo attuale* ottieni il catalogo intero nello stesso formato: puoi modificarlo in Excel e reimportarlo, o passarlo a un amico.
@@ -112,13 +117,14 @@ Copia il prompt in un assistente IA (Claude, ChatGPT…), cambia il numero e il 
 Sei un game designer esperto della Modalità Carriera dei videogiochi di calcio.
 Crea 20 nuovi "imprevisti" per una app che li estrae a caso durante la carriera.
 Ogni imprevisto è un vincolo concreto che il giocatore deve rispettare nel gioco
-(chi far giocare, chi vendere, quanto spendere, per quante partite…).
+(chi far giocare, chi vendere, quanto spendere…).
 
 FORMATO DI USCITA
 - Rispondi SOLO con un blocco CSV, senza testo prima o dopo.
 - Prima riga esattamente: titolo,descrizione,categoria,gravita
 - Separatore virgola. Racchiudi tra virgolette doppie ogni campo che contiene una virgola.
 - titolo: massimo 60 caratteri, incisivo, stile titolo di giornale sportivo.
+  Può contenere un tag, purché lo stesso tag sia anche nella descrizione.
 - descrizione: massimo 400 caratteri, in italiano, una o due frasi.
   Deve dire chiaramente cosa fare, per quanto tempo e/o con quale cifra,
   in modo verificabile dentro il gioco.
@@ -131,16 +137,17 @@ TAG DINAMICI (usali scritti esattamente così, con le graffe; l'app li sostituis
 - {GIOVANE}    un giocatore Under 21
 - {CIFRA_M}    una cifra di mercato o bilancio adatta al campionato (scrivi solo il tag, non aggiungere "€" o "milioni")
 - {STIPENDIO}  uno stipendio settimanale adatto al campionato, es. per tagli del monte ingaggi (scrivi solo il tag)
-- {PARTITE}    un numero di partite tra 1 e 5 (scrivi "per {PARTITE} partite")
 Non inventare altri tag. Almeno 2 imprevisti su 3 devono usare almeno un tag.
 
 GRAVITÀ
-- Bassa: fastidio gestibile, dura al massimo una partita o poco più (circa 50% degli imprevisti).
-- Media: costringe a cambiare formazione o budget per qualche partita (circa 35%).
+- Bassa: fastidio gestibile (circa 50% degli imprevisti).
+- Media: costringe a cambiare formazione o budget (circa 35%).
 - Catastrofica: evento raro che sconvolge la stagione, es. cessione forzata
   di un titolare, blocco del mercato, crisi societaria (circa 15%).
 
 REGOLE
+- Gli imprevisti "Partita & Spogliatoio" durano al massimo una partita:
+  scrivi sempre "nella prossima partita".
 - Distribuisci gli imprevisti in modo equilibrato tra le 3 categorie.
 - Niente nomi di calciatori, club o persone reali.
 - Niente vincoli impossibili da verificare nel gioco.

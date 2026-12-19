@@ -2,6 +2,8 @@
  * Validazione runtime dei dati provenienti dall'esterno (backup JSON,
  * LocalStorage di versioni precedenti). Nessuna dipendenza esterna.
  */
+import { titoloDaGiocatori, titoloGenerico } from "@/lib/chaos-engine";
+import { PACCHETTI } from "@/lib/packs";
 import {
   ATTIVAZIONI,
   CAMPIONATI,
@@ -177,6 +179,42 @@ export function migraCategorie<T>(dati: T): T {
   return out as T;
 }
 
+/** Testi originali degli imprevisti "Partita" dei pacchetti che duravano più di una partita. */
+const DESCRIZIONI_SUPERATE: Readonly<Record<string, string>> = {
+  "pk-neopromossa-03": "{GIOCATORE} è diventato il beniamino dei tifosi: non puoi venderlo fino a fine stagione.",
+  "pk-neopromossa-11":
+    "{TITOLARE} si rompe il crociato in allenamento: è indisponibile fino alla prossima finestra di mercato.",
+};
+
+/**
+ * v3 → v4: aggiorna gli imprevisti dei pacchetti che duravano più di una partita
+ * (solo se l'utente non li ha modificati) e sostituisce i tag rimasti nei titoli
+ * di storico e conseguenze in arrivo.
+ */
+export function migraTitoliEDurate<T extends { imprevisti: Imprevisto[]; carriere: Carriera[] }>(dati: T): T {
+  const attuali = new Map(PACCHETTI.flatMap((p) => p.imprevisti.map((i) => [i.id, i] as const)));
+  return {
+    ...dati,
+    imprevisti: dati.imprevisti.map((i) => {
+      const nuovo = attuali.get(i.id);
+      if (!nuovo || DESCRIZIONI_SUPERATE[i.id] !== i.descrizione) return i;
+      return { ...i, titolo: nuovo.titolo, descrizione: nuovo.descrizione, categoria: nuovo.categoria };
+    }),
+    carriere: dati.carriere.map((c) => ({
+      ...c,
+      storico: c.storico.map((v) => ({
+        ...v,
+        titolo: titoloDaGiocatori(v.titolo, v.giocatori ?? [], c.rosa),
+        ...(v.conseguenzaDi ? { conseguenzaDi: titoloGenerico(v.conseguenzaDi) } : {}),
+      })),
+      inArrivo: c.inArrivo.map((x) => ({
+        ...x,
+        origineTitolo: titoloDaGiocatori(x.origineTitolo, x.giocatori, c.rosa),
+      })),
+    })),
+  };
+}
+
 /** Completa i campi aggiunti nelle versioni successive. */
 export function normalizzaCarriera(c: Omit<Carriera, "inArrivo"> & { inArrivo?: ConseguenzaInArrivo[] }): Carriera {
   return { ...c, inArrivo: c.inArrivo ?? [] };
@@ -219,7 +257,11 @@ export function validaBackup(input: unknown): Esito<BackupFile> {
   const idxImp = raw.imprevisti.findIndex((i) => !isImprevisto(i));
   if (idxImp >= 0) return { ok: false, errore: `Imprevisto n. ${idxImp + 1} non valido.` };
 
-  const pulito = pulisciCatene(raw.imprevisti as Imprevisto[], (raw.carriere as Carriera[]).map(normalizzaCarriera));
+  const aggiornati = migraTitoliEDurate({
+    imprevisti: raw.imprevisti as Imprevisto[],
+    carriere: (raw.carriere as Carriera[]).map(normalizzaCarriera),
+  });
+  const pulito = pulisciCatene(aggiornati.imprevisti, aggiornati.carriere);
   const carriere = pulito.carriere;
   const attiva =
     isStr(raw.carrieraAttivaId) && carriere.some((c) => c.id === raw.carrieraAttivaId)

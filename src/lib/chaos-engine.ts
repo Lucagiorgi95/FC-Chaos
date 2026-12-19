@@ -4,8 +4,8 @@
  * 1. Estrazione ponderata: si sceglie prima la GRAVITÀ con pesi 65/27/8
  *    (normalizzati sulle sole gravità presenti nel pool filtrato), poi un
  *    imprevisto in modo uniforme all'interno di quella gravità.
- * 2. Parser dei tag: la descrizione viene spezzata in segmenti (testo / tag)
- *    e ogni tag viene risolto attingendo dalla rosa attiva.
+ * 2. Parser dei tag: titolo e descrizione vengono spezzati in segmenti (testo /
+ *    tag) e ogni tag viene risolto attingendo dalla rosa attiva.
  *
  * Tutte le funzioni accettano un `rng` iniettabile per test deterministici.
  */
@@ -16,6 +16,7 @@ import {
   TAG_GIOCATORE,
   type Attivazione,
   type Campionato,
+  type Categoria,
   type FiltroCategoria,
   type GiocatoreEreditato,
   type Giocatore,
@@ -44,8 +45,8 @@ export const PESI_GRAVITA: Readonly<Record<Gravita, number>> = {
 /** Fascia di {CIFRA_M} in Serie A, in milioni (nelle altre leghe vedi FASCIA_CIFRA). */
 export const CIFRA_MIN = 5;
 export const CIFRA_MAX = 50;
-export const PARTITE_MIN = 1;
-export const PARTITE_MAX = 5;
+/** Durata massima degli imprevisti legati alle partite: è anche il valore di {PARTITE}. */
+export const PARTITE_MAX = 1;
 export const ETA_MAX_GIOVANE = 21;
 export const NUM_TITOLARI = 11;
 export const SEGNAPOSTO_ROSA_VUOTA = "[rosa vuota]";
@@ -195,6 +196,91 @@ export function tokenizza(testo: string): Token[] {
   return out;
 }
 
+/** Come mostrare un tag quando il valore non è ancora stato estratto. */
+const NOME_GENERICO: Readonly<Record<Tag, string>> = {
+  GIOCATORE: "un giocatore",
+  TITOLARE: "un titolare",
+  GIOVANE: "un giovane",
+  CIFRA_M: "una cifra",
+  STIPENDIO: "uno stipendio",
+  PARTITE: String(PARTITE_MAX),
+};
+
+/** Titolo leggibile di un imprevisto non ancora estratto: "Assalto finale per un titolare". */
+export function titoloGenerico(titolo: string): string {
+  return tokenizza(titolo)
+    .map((t) => (t.tipo === "testo" ? t.valore : NOME_GENERICO[t.tag]))
+    .join("");
+}
+
+/**
+ * Titolo salvato con i tag ancora da sostituire (versioni precedenti): usa i
+ * giocatori registrati nel vincolo, altrimenti un nome generico.
+ */
+export function titoloDaGiocatori(
+  titolo: string,
+  giocatori: readonly GiocatoreEreditato[],
+  rosa: readonly Giocatore[],
+): string {
+  const visti = new Map<Tag, number>();
+  return tokenizza(titolo)
+    .map((t) => {
+      if (t.tipo === "testo") return t.valore;
+      const n = visti.get(t.tag) ?? 0;
+      visti.set(t.tag, n + 1);
+      const id = giocatori.filter((g) => g.tag === t.tag)[n]?.giocatoreId;
+      return rosa.find((g) => g.id === id)?.nome ?? NOME_GENERICO[t.tag];
+    })
+    .join("");
+}
+
+// ---------------------------------------------------------------------------
+// Durata massima: una partita
+// ---------------------------------------------------------------------------
+
+const PARTITA_SINGOLARE: Readonly<Record<string, string>> = {
+  partite: "partita",
+  gare: "gara",
+  giornate: "giornata",
+};
+const ARTICOLO_SINGOLARE: Readonly<Record<string, string>> = {
+  le: "la",
+  nelle: "nella",
+  delle: "della",
+  alle: "alla",
+  dalle: "dalla",
+};
+const NUMERO = "\\d+|due|tre|quattro|cinque|sei|sette|otto|nove|dieci";
+const CODA = "(partite|gare|giornate)\\b(?: consecutive| di fila)?";
+
+const regexProssime = (numero: string) =>
+  new RegExp(`\\b(le|nelle|delle|alle|dalle) prossime (?:${numero}) ${CODA}`, "gi");
+const PROSSIME_TAG = regexProssime("\\{PARTITE\\}");
+const PROSSIME_NUMERO = regexProssime(NUMERO);
+const PARTITE_TAG = new RegExp(`\\{PARTITE\\} ${CODA}`, "gi");
+const PER_NUMERO = new RegExp(`\\b(per|salta|salterà|saltare|squalifica di) (?:${NUMERO}) ${CODA}`, "gi");
+
+/** Conserva l'eventuale maiuscola iniziale. */
+const comeOriginale = (originale: string, nuovo: string) =>
+  originale[0] === originale[0].toUpperCase() ? nuovo[0].toUpperCase() + nuovo.slice(1) : nuovo;
+
+/**
+ * Riporta a una sola partita le durate scritte nel testo, al singolare:
+ * "nelle prossime {PARTITE} partite" → "nella prossima partita". I numeri scritti
+ * a mano ("per 3 partite") si limitano solo negli imprevisti "Partita & Spogliatoio".
+ */
+export function limitaPartite(testo: string, categoria: Categoria): string {
+  const prossima = (_: string, articolo: string, nome: string) =>
+    `${comeOriginale(articolo, ARTICOLO_SINGOLARE[articolo.toLowerCase()])} prossima ${PARTITA_SINGOLARE[nome.toLowerCase()]}`;
+  const conTag = testo
+    .replace(PROSSIME_TAG, prossima)
+    .replace(PARTITE_TAG, (_, nome: string) => `{PARTITE} ${PARTITA_SINGOLARE[nome.toLowerCase()]}`);
+  if (categoria !== "Partita & Spogliatoio") return conTag;
+  return conTag
+    .replace(PROSSIME_NUMERO, prossima)
+    .replace(PER_NUMERO, (_, prima: string, nome: string) => `${prima} ${PARTITE_MAX} ${PARTITA_SINGOLARE[nome.toLowerCase()]}`);
+}
+
 export function segmentiATesto(segmenti: readonly Segmento[]): string {
   return segmenti.map((s) => s.valore).join("");
 }
@@ -273,7 +359,7 @@ function risolviTagNumerico(
     case "STIPENDIO":
       return formattaStipendio(estraiStipendio(campionato, rng, tettoStipendio));
     case "PARTITE":
-      return String(randomInt(PARTITE_MIN, PARTITE_MAX, rng));
+      return String(PARTITE_MAX);
   }
 }
 
@@ -317,7 +403,26 @@ function prendiEreditato(
 }
 
 /**
- * Risolve tutti i tag della descrizione di un imprevisto.
+ * Risolve i tag del titolo: la n-esima comparsa di un tag prende il valore della
+ * n-esima comparsa dello stesso tag nella descrizione. `nuovo` risolve i tag
+ * presenti solo nel titolo.
+ */
+function risolviTitolo<T extends { tipo: "tag"; tag: Tag }>(
+  pezzi: readonly ({ tipo: "testo"; valore: string } | T)[],
+  descrizione: readonly Segmento[],
+  nuovo: (pezzo: T) => Segmento,
+): Segmento[] {
+  const visti = new Map<Tag, number>();
+  return pezzi.map((p) => {
+    if (p.tipo === "testo") return p;
+    const n = visti.get(p.tag) ?? 0;
+    visti.set(p.tag, n + 1);
+    return descrizione.filter((s) => s.tipo === "tag" && s.tag === p.tag)[n] ?? nuovo(p);
+  });
+}
+
+/**
+ * Risolve tutti i tag del titolo e della descrizione di un imprevisto.
  * `ereditati`: giocatori del vincolo che ha generato questo seguito; i tag
  * giocatore li riusano (stesse persone della catena) finché ce ne sono.
  * `campionato`: calibra le cifre ({CIFRA_M}, {STIPENDIO}) sull'importanza della lega.
@@ -336,8 +441,7 @@ export function risolviImprevisto(
   const daEreditare = [...ereditati];
   let haTagGiocatore = false;
 
-  const segmenti: Segmento[] = tokenizza(imprevisto.descrizione).map((tok) => {
-    if (tok.tipo === "testo") return tok;
+  const risolvi = (tok: Extract<Token, { tipo: "tag" }>): Segmento => {
     if (isTagGiocatore(tok.tag)) {
       haTagGiocatore = true;
       const erede = prendiEreditato(tok.tag, daEreditare, rosa);
@@ -348,10 +452,18 @@ export function risolviImprevisto(
       return risolviTagGiocatore(tok.tag, rosa, usati, avvisi, rng);
     }
     return { tipo: "tag", tag: tok.tag, valore: risolviTagNumerico(tok.tag, rng, campionato, tettoStipendio) };
-  });
+  };
+
+  const { categoria } = imprevisto;
+  const segmenti = tokenizza(limitaPartite(imprevisto.descrizione, categoria)).map((tok) =>
+    tok.tipo === "testo" ? tok : risolvi(tok),
+  );
+  const segmentiTitolo = risolviTitolo(tokenizza(limitaPartite(imprevisto.titolo, categoria)), segmenti, risolvi);
 
   return {
     imprevisto,
+    titolo: segmentiATesto(segmentiTitolo),
+    segmentiTitolo,
     segmenti,
     testo: segmentiATesto(segmenti),
     avvisi: [...avvisi],
@@ -373,15 +485,18 @@ export function risorteggiaGiocatori(
   const usati = new Set<string>();
   const avvisi = new Set<string>();
 
-  const segmenti: Segmento[] = risolto.segmenti.map((seg) => {
-    if (seg.tipo === "tag" && isTagGiocatore(seg.tag)) {
-      return risolviTagGiocatore(seg.tag, rosa, usati, avvisi, rng, seg.giocatoreId);
-    }
-    return seg;
-  });
+  const risorteggia = (seg: Segmento): Segmento =>
+    seg.tipo === "tag" && isTagGiocatore(seg.tag)
+      ? risolviTagGiocatore(seg.tag, rosa, usati, avvisi, rng, seg.giocatoreId)
+      : seg;
+  const segmenti = risolto.segmenti.map(risorteggia);
+  // Il titolo segue i nuovi giocatori della descrizione.
+  const segmentiTitolo = risolviTitolo(risolto.segmentiTitolo, segmenti, risorteggia);
 
   return {
     ...risolto,
+    titolo: segmentiATesto(segmentiTitolo),
+    segmentiTitolo,
     segmenti,
     testo: segmentiATesto(segmenti),
     avvisi: [...avvisi],
@@ -397,6 +512,13 @@ export function giocatoriDaSegmenti(segmenti: readonly Segmento[]): GiocatoreEre
   return segmenti.flatMap((s) =>
     s.tipo === "tag" && s.giocatoreId && isTagGiocatore(s.tag) ? [{ tag: s.tag, giocatoreId: s.giocatoreId }] : [],
   );
+}
+
+/** Giocatori della descrizione, più quelli che compaiono solo nel titolo. */
+export function giocatoriCoinvolti(r: Pick<ImprevistoRisolto, "segmenti" | "segmentiTitolo">): GiocatoreEreditato[] {
+  const testo = giocatoriDaSegmenti(r.segmenti);
+  const ids = new Set(testo.map((g) => g.giocatoreId));
+  return [...testo, ...giocatoriDaSegmenti(r.segmentiTitolo).filter((g) => !ids.has(g.giocatoreId))];
 }
 
 /**

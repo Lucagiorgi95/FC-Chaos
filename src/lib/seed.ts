@@ -44,7 +44,7 @@ export const IMPREVISTI_DEFAULT: readonly Imprevisto[] = [
     id: "seed-05",
     titolo: "Il presidente vuole i giovani",
     descrizione:
-      "La proprietà chiede spazio al vivaio: {GIOVANE} deve partire titolare nelle prossime {PARTITE} partite.",
+      "La proprietà chiede spazio al vivaio: {GIOVANE} deve partire titolare nella prossima partita.",
     categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
@@ -52,7 +52,7 @@ export const IMPREVISTI_DEFAULT: readonly Imprevisto[] = [
     id: "seed-06",
     titolo: "Ritardo alla rifinitura",
     descrizione:
-      "{TITOLARE} arriva in ritardo all'ultimo allenamento: parte dalla panchina nelle prossime {PARTITE} partite.",
+      "{TITOLARE} arriva in ritardo all'ultimo allenamento: parte dalla panchina nella prossima partita.",
     categoria: "Partita & Spogliatoio",
     gravita: "Media",
   },
@@ -86,7 +86,7 @@ export const IMPREVISTI_DEFAULT: readonly Imprevisto[] = [
     id: "seed-10",
     titolo: "Affaticamento muscolare",
     descrizione:
-      "Lo staff medico è preoccupato per {GIOCATORE}: deve uscire entro il 60' nelle prossime {PARTITE} partite.",
+      "Lo staff medico è preoccupato per {GIOCATORE}: deve uscire entro il 60' nella prossima partita.",
     categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },
@@ -102,7 +102,7 @@ export const IMPREVISTI_DEFAULT: readonly Imprevisto[] = [
     id: "seed-12",
     titolo: "Stiramento in allenamento",
     descrizione:
-      "{TITOLARE} si ferma durante la partitella: è fuori per {PARTITE} partite. Segnalo come indisponibile in rosa.",
+      "{TITOLARE} si ferma durante la partitella: salta la prossima partita. Segnalo come indisponibile in rosa.",
     categoria: "Partita & Spogliatoio",
     gravita: "Media",
   },

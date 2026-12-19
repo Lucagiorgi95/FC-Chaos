@@ -14,7 +14,7 @@ import { CsvImportDialog } from "@/components/events/csv-import-dialog";
 import { PacksDialog } from "@/components/events/packs-dialog";
 import { trovaPacchetto } from "@/lib/packs";
 import { useChaosStore } from "@/store/useChaosStore";
-import { filtraPerCategoria } from "@/lib/chaos-engine";
+import { filtraPerCategoria, limitaPartite, titoloGenerico } from "@/lib/chaos-engine";
 import { CATEGORIA_META, GRAVITA_META } from "@/lib/ui-meta";
 import { cn } from "@/lib/utils";
 import { CATEGORIE, GRAVITA, type FiltroCategoria, type Imprevisto } from "@/types";
@@ -44,7 +44,7 @@ export function EventsView() {
     [imprevisti, filtro],
   );
 
-  const titoli = useMemo(() => new Map(imprevisti.map((i) => [i.id, i.titolo])), [imprevisti]);
+  const titoli = useMemo(() => new Map(imprevisti.map((i) => [i.id, titoloGenerico(i.titolo)])), [imprevisti]);
   const conteggio = GRAVITA.map((g) => ({ g, n: imprevisti.filter((i) => i.gravita === g).length }));
 
   return (
@@ -134,9 +134,11 @@ export function EventsView() {
                   </span>
                 )}
               </div>
-              <h3 className="display text-[1.65rem] italic">{imp.titolo}</h3>
+              <h3 className="display text-[1.65rem] italic">
+                <DescrizioneConTag testo={limitaPartite(imp.titolo, imp.categoria)} />
+              </h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-                <DescrizioneConTag testo={imp.descrizione} />
+                <DescrizioneConTag testo={limitaPartite(imp.descrizione, imp.categoria)} />
               </p>
               {imp.seguito && (
                 <p className="mt-2 flex items-center gap-1.5 text-xs text-violet-300">

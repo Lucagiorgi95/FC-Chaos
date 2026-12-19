@@ -19,6 +19,7 @@ import {
   probabilitaGravita,
   risolviImprevisto,
   risorteggiaGiocatori,
+  titoloGenerico,
 } from "@/lib/chaos-engine";
 import { CATEGORIA_META, GRAVITA_META } from "@/lib/ui-meta";
 import { campionatoDi } from "@/lib/staff";
@@ -55,7 +56,7 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
     () => poolEstraibile(imprevisti, filtro).length - pool.length,
     [imprevisti, filtro, pool],
   );
-  const titoli = useMemo(() => new Map(imprevisti.map((i) => [i.id, i.titolo])), [imprevisti]);
+  const titoli = useMemo(() => new Map(imprevisti.map((i) => [i.id, titoloGenerico(i.titolo)])), [imprevisti]);
   const prob = useMemo(() => probabilitaGravita(pool), [pool]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -126,7 +127,7 @@ export function GeneratorView({ durataRollMs = DURATA_ROLL_MS }: { durataRollMs?
     store.accettaImprevisto(risultato);
     const nuova = selezionaCarrieraAttiva(useChaosStore.getState()).inArrivo.find((x) => !prima.has(x.id));
     toast.success("Vincolo aggiunto allo storico", {
-      description: risultato.imprevisto.titolo,
+      description: risultato.titolo,
       action: { label: "Vedi", onClick: () => router.push("/storico") },
     });
     if (nuova) {

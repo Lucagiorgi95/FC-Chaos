@@ -52,7 +52,13 @@ function Societa() {
   const [rivelato, setRivelato] = useState<{ id: string; n: number } | null>(null);
   const [dialogStagione, setDialogStagione] = useState(false);
 
-  const visto = scelta ?? campionato;
+  // Senza presidente il campionato è a scelta libera; dal primo sorteggio in poi
+  // le altre leghe sono solo un'anteprima e si cambia con promozioni e retrocessioni.
+  const visto = attivo ? (scelta ?? campionato) : campionato;
+  const scegliCampionato = (c: Campionato) => {
+    if (attivo) setScelta(c === campionato ? null : c);
+    else useChaosStore.getState().impostaCampionato(c);
+  };
   const legaVista = legaDiCampionato(visto);
   const anteprima = visto !== campionato;
   const fuoriLega = attivo !== null && attivo.league !== legaDiCampionato(campionato);
@@ -134,7 +140,8 @@ function Societa() {
                 </>
               ) : (
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Nessun presidente in carica. Sorteggialo tra le tre carte della {campionato}.
+                  Nessun presidente in carica. Scegli qui sotto il campionato della squadra, poi sorteggialo tra le sue
+                  tre carte: da lì valgono le sue regole.
                 </p>
               )}
             </div>
@@ -161,9 +168,9 @@ function Societa() {
           </h2>
           <Segmented
             className="mt-3"
-            ariaLabel="Campionato da mostrare"
+            ariaLabel={attivo ? "Campionato da mostrare" : "Campionato della squadra"}
             value={visto}
-            onChange={(c) => setScelta(c === campionato ? null : c)}
+            onChange={scegliCampionato}
             opzioni={CAMPIONATI.map((c) => ({ valore: c, label: c }))}
           />
 

@@ -48,3 +48,6 @@ next-env.d.ts
 *.p12
 *.cer
 *.p8
+
+# graphify (grafo generato in locale)
+/graphify-out/

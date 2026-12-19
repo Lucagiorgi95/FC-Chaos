@@ -12,6 +12,7 @@ import { ConfirmDialog } from "@/components/dialogs";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { Segmented } from "@/components/segmented";
 import { useCarrieraAttiva, useChaosStore } from "@/store/useChaosStore";
+import { titoloGenerico } from "@/lib/chaos-engine";
 import { GRAVITA_META } from "@/lib/ui-meta";
 import { cn } from "@/lib/utils";
 import type { VoceStorico } from "@/types";
@@ -35,7 +36,7 @@ export function HistoryView() {
   const alterna = (v: VoceStorico) => {
     const nuova = azioni.toggleStatoVincolo(v.id);
     if (!nuova) return;
-    const titolo = imprevisti.find((i) => i.id === nuova.imprevistoId)?.titolo ?? "Conseguenza";
+    const titolo = titoloGenerico(imprevisti.find((i) => i.id === nuova.imprevistoId)?.titolo ?? "Conseguenza");
     toast("Si è innescata una catena", {
       description: "«" + titolo + "» è in arrivo nel Generatore.",
       action: { label: "Vai", onClick: () => router.push("/generatore") },

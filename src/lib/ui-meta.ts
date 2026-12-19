@@ -87,7 +87,7 @@ export const TAG_META: Record<Tag, { descrizione: string }> = {
   GIOVANE: { descrizione: "Under 21 (fallback: qualsiasi)" },
   CIFRA_M: { descrizione: "Cifra in base al campionato (Serie A: 5M–50M €)" },
   STIPENDIO: { descrizione: "Stipendio settimanale in base al campionato" },
-  PARTITE: { descrizione: "Da 1 a 5 partite" },
+  PARTITE: { descrizione: "Sempre 1: al massimo una partita" },
 };
 
 export interface VoceNav {

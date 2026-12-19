@@ -77,7 +77,20 @@ describe("GeneratorView", () => {
     const nomi = attiva().rosa.map((g) => g.nome);
     const mark = card.querySelector('mark[data-tag="GIOCATORE"]');
     expect(nomi).toContain(mark?.textContent);
-    expect(card.querySelector('mark[data-tag="PARTITE"]')?.textContent).toMatch(/^[1-5]$/);
+    expect(card.querySelector('mark[data-tag="PARTITE"]')?.textContent).toBe("1");
+  });
+
+  it("i tag nel titolo sono sostituiti nella card e nello storico", async () => {
+    useChaosStore.setState({
+      imprevisti: [{ ...conGiocatore, titolo: "Assalto finale per {TITOLARE}", descrizione: "Cedi {TITOLARE}." }],
+    });
+    const user = userEvent.setup();
+    render(<GeneratorView durataRollMs={10} />);
+    const card = await generaEdAttendi(user);
+    const nome = card.querySelector('mark[data-tag="TITOLARE"]')!.textContent;
+    expect(screen.getByRole("heading", { level: 2, name: `Assalto finale per ${nome}` })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /accetta imprevisto/i }));
+    expect(attiva().storico[0].titolo).toBe(`Assalto finale per ${nome}`);
   });
 
   it("risorteggia solo il giocatore mantenendo imprevisto e numeri", async () => {

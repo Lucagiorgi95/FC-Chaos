@@ -101,11 +101,25 @@ describe("SocietaView", () => {
     expect(screen.getByRole("article", { name: "Presidente Giuliana Ferretti" })).toHaveAttribute("data-stato", "attiva");
   });
 
-  it("le altre leghe sono solo un'anteprima, con il sorteggio disattivato", async () => {
+  it("senza presidente il campionato è a scelta libera e il sorteggio usa quello scelto", async () => {
     const user = userEvent.setup();
+    random(0);
+    render(<SocietaView />);
+    await user.click(screen.getByRole("radio", { name: "Serie D" }));
+    expect(attiva().campionato).toBe("Serie D");
+    expect(screen.queryByText(/Anteprima/)).toBeNull();
+    expect(bottoneSorteggio()).toBeEnabled();
+    await user.click(bottoneSorteggio());
+    expect(attiva().societa).toMatchObject({ active_president_id: "D-neg-01", league: "D" });
+  });
+
+  it("con un presidente in carica le altre leghe sono solo un'anteprima, con il sorteggio disattivato", async () => {
+    const user = userEvent.setup();
+    st().sorteggiaPresidente(() => 0);
     render(<SocietaView />);
     await user.click(screen.getByRole("radio", { name: "Serie C" }));
     expect(screen.getByText(/Anteprima della Serie C/)).toBeInTheDocument();
+    expect(attiva().campionato ?? "Serie A").toBe("Serie A");
     expect(bottoneSorteggio()).toBeDisabled();
     expect(carte()).toHaveLength(3);
   });

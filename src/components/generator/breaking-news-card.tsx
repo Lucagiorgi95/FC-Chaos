@@ -26,7 +26,7 @@ const ETICHETTA_TICKER = {
 } as const;
 
 export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta, onScarta }: Props) {
-  const { imprevisto, segmenti, avvisi, haTagGiocatore, origine } = risultato;
+  const { imprevisto, titolo, segmenti, avvisi, haTagGiocatore, origine } = risultato;
   const meta = GRAVITA_META[imprevisto.gravita];
   const catastrofica = imprevisto.gravita === "Catastrofica";
   const riduci = useReducedMotion();
@@ -34,7 +34,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
   return (
     <m.article
       aria-live="polite"
-      aria-label={`Imprevisto: ${imprevisto.titolo}`}
+      aria-label={`Imprevisto: ${titolo}`}
       initial={riduci ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96, rotateX: 12 }}
       animate={
         riduci
@@ -74,7 +74,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
                 <span>•</span>
                 <span>Gravità {imprevisto.gravita}</span>
                 <span>•</span>
-                <span>{imprevisto.titolo}</span>
+                <span>{titolo}</span>
                 <span>•</span>
                 <span>FC Chaos Sport</span>
                 <span>•</span>
@@ -101,7 +101,7 @@ export function BreakingNewsCard({ risultato, versione, onRisorteggia, onAccetta
         </div>
 
         <h2 className="display relative text-4xl italic sm:text-[3.4rem]">
-          {imprevisto.titolo}
+          {titolo}
         </h2>
 
         <p data-slot="testo" className="relative mt-5 max-w-3xl text-base leading-relaxed text-foreground/85 sm:text-[1.15rem]">

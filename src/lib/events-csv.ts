@@ -301,7 +301,7 @@ export const ESEMPI_MODELLO: readonly NuovoImprevisto[] = [
   },
   {
     titolo: "Il giovane scalpita",
-    descrizione: "{GIOVANE} chiede spazio, altrimenti chiederà la cessione: deve giocare almeno 30 minuti nelle prossime {PARTITE} partite.",
+    descrizione: "{GIOVANE} chiede spazio, altrimenti chiederà la cessione: deve giocare almeno 30 minuti nella prossima partita.",
     categoria: "Partita & Spogliatoio",
     gravita: "Bassa",
   },

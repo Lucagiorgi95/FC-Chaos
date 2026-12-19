@@ -32,9 +32,9 @@ describe("seed iniziale", () => {
     );
   });
 
-  it("ogni tag supportato è usato almeno una volta negli esempi", () => {
+  it("ogni tag giocatore e {CIFRA_M} sono usati almeno una volta negli esempi", () => {
     const testo = IMPREVISTI_DEFAULT.map((i) => i.descrizione).join(" ");
-    for (const t of ["{GIOCATORE}", "{TITOLARE}", "{GIOVANE}", "{CIFRA_M}", "{PARTITE}"]) {
+    for (const t of ["{GIOCATORE}", "{TITOLARE}", "{GIOVANE}", "{CIFRA_M}"]) {
       expect(testo).toContain(t);
     }
   });
@@ -53,6 +53,14 @@ describe("multi-carriera", () => {
     expect(attiva().nome).toBe("Juve 2030");
     expect(attiva().rosa).toEqual([]);
     expect(attiva().storico).toEqual([]);
+  });
+
+  it("parte dal campionato scelto, senza presidente", () => {
+    st().creaCarriera("Dal basso", "Serie D");
+    expect(attiva().campionato).toBe("Serie D");
+    expect(attiva().societa).toBeUndefined();
+    const esito = st().sorteggiaPresidente(() => 0);
+    expect(esito.ok && esito.dati.presidente.league).toBe("D");
   });
 
   it("usa un nome di default se vuoto", () => {

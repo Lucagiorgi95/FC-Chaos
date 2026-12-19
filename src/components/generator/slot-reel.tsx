@@ -3,7 +3,7 @@
 import { memo, useEffect, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { Zap } from "lucide-react";
-import { pickUniforme } from "@/lib/chaos-engine";
+import { pickUniforme, titoloGenerico } from "@/lib/chaos-engine";
 import { GRAVITA_META } from "@/lib/ui-meta";
 import { cn } from "@/lib/utils";
 import type { Imprevisto } from "@/types";
@@ -60,7 +60,7 @@ export const SlotReel = memo(function SlotReel({ attivo, pool }: { attivo: boole
             <p className={cn("eyebrow", GRAVITA_META[voce.imp.gravita].testo)}>
               {voce.imp.categoria}
             </p>
-            <p className="display mt-2 text-4xl italic sm:text-5xl">{voce.imp.titolo}</p>
+            <p className="display mt-2 text-4xl italic sm:text-5xl">{titoloGenerico(voce.imp.titolo)}</p>
           </m.div>
         ) : (
           <m.div

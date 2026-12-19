@@ -48,7 +48,7 @@ const NEOPROMOSSA = crea("neopromossa", {
   3: {
     titolo: "L'idolo della curva",
     descrizione: "{GIOCATORE} è diventato il beniamino dei tifosi: non puoi venderlo fino a fine stagione.",
-    categoria: "Partita & Spogliatoio",
+    categoria: "Calciomercato",
     gravita: "Bassa",
   },
   4: {
@@ -79,14 +79,14 @@ const NEOPROMOSSA = crea("neopromossa", {
   },
   8: {
     titolo: "Spogliatoio diviso",
-    descrizione: "{GIOCATORE} e {GIOCATORE} non si parlano più: per {PARTITE} partite non possono essere titolari insieme.",
+    descrizione: "{GIOCATORE} e {GIOCATORE} non si parlano più: nella prossima partita non possono essere titolari insieme.",
     categoria: "Partita & Spogliatoio",
     gravita: "Media",
     seguito: { n: 9, attivazione: "completamento", probabilita: 40 },
   },
   9: {
     titolo: "Il leader pretende spazio",
-    descrizione: "Dopo le tensioni {GIOCATORE} vuole sentirsi centrale: deve partire titolare nelle prossime {PARTITE} partite.",
+    descrizione: "Dopo le tensioni {GIOCATORE} vuole sentirsi centrale: deve partire titolare nella prossima partita.",
     categoria: "Partita & Spogliatoio",
     gravita: "Media",
     soloSeguito: true,
@@ -98,8 +98,8 @@ const NEOPROMOSSA = crea("neopromossa", {
     gravita: "Catastrofica",
   },
   11: {
-    titolo: "Crociato rotto",
-    descrizione: "{TITOLARE} si rompe il crociato in allenamento: è indisponibile fino alla prossima finestra di mercato.",
+    titolo: "Emergenza infermeria",
+    descrizione: "{TITOLARE}, {TITOLARE} e {TITOLARE} si fermano in allenamento: nessuno dei tre può essere convocato per la prossima partita.",
     categoria: "Partita & Spogliatoio",
     gravita: "Catastrofica",
   },
@@ -126,7 +126,7 @@ const BIG_EUROPEA = crea("big-europea", {
   },
   4: {
     titolo: "Il volto dello sponsor",
-    descrizione: "Lo sponsor globale vuole {GIOCATORE} sempre in campo: deve giocare almeno 45 minuti nelle prossime {PARTITE} partite.",
+    descrizione: "Lo sponsor globale vuole {GIOCATORE} sempre in campo: deve giocare almeno 45 minuti nella prossima partita.",
     categoria: "Società & Finanze",
     gravita: "Bassa",
   },
@@ -151,7 +151,7 @@ const BIG_EUROPEA = crea("big-europea", {
   },
   8: {
     titolo: "Il rinnovo fa scuola",
-    descrizione: "Dopo l'aumento a {GIOCATORE}, anche {TITOLARE} vuole il 15% in più: accontentalo o resta in panchina per {PARTITE} partite.",
+    descrizione: "Dopo l'aumento a {GIOCATORE}, anche {TITOLARE} vuole il 15% in più: accontentalo o resta in panchina nella prossima partita.",
     categoria: "Partita & Spogliatoio",
     gravita: "Media",
     soloSeguito: true,
@@ -165,7 +165,7 @@ const BIG_EUROPEA = crea("big-europea", {
   },
   10: {
     titolo: "La curva non perdona",
-    descrizione: "I tifosi contestano l'addio di {GIOCATORE}: per {PARTITE} partite schiera almeno due Under 21 tra i titolari.",
+    descrizione: "I tifosi contestano l'addio di {GIOCATORE}: nella prossima partita schiera almeno due Under 21 tra i titolari.",
     categoria: "Società & Finanze",
     gravita: "Media",
     soloSeguito: true,
@@ -212,7 +212,7 @@ const CLUB_IN_CRISI = crea("club-in-crisi", {
   },
   6: {
     titolo: "Sciopero dei senatori",
-    descrizione: "Senza stipendio {GIOCATORE} si rifiuta di giocare: fuori dai convocati per {PARTITE} partite.",
+    descrizione: "Senza stipendio {GIOCATORE} si rifiuta di giocare: fuori dai convocati per la prossima partita.",
     categoria: "Partita & Spogliatoio",
     gravita: "Media",
     soloSeguito: true,
@@ -231,7 +231,7 @@ const CLUB_IN_CRISI = crea("club-in-crisi", {
   },
   9: {
     titolo: "Il capitano contro la società",
-    descrizione: "{TITOLARE} attacca la proprietà in un'intervista: gli viene tolta la fascia da capitano per {PARTITE} partite.",
+    descrizione: "{TITOLARE} attacca la proprietà in un'intervista: gli viene tolta la fascia da capitano nella prossima partita.",
     categoria: "Partita & Spogliatoio",
     gravita: "Media",
     seguito: { n: 10, attivazione: "accettazione", probabilita: 35 },

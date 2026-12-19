@@ -62,8 +62,9 @@ export interface Seguito {
 
 export interface Imprevisto {
   id: string;
+  /** Può contenere tag dinamici, es. "Assalto finale per {TITOLARE}". */
   titolo: string;
-  /** Testo con tag dinamici, es. "{GIOCATORE} salta {PARTITE} partite". */
+  /** Testo con tag dinamici, es. "{GIOCATORE} salta la prossima partita". */
   descrizione: string;
   categoria: Categoria;
   gravita: Gravita;
@@ -108,12 +109,15 @@ export interface GiocatoreEreditato {
 
 export interface ImprevistoRisolto {
   imprevisto: Imprevisto;
+  /** Titolo finale, con i tag sostituiti dagli stessi valori della descrizione. */
+  titolo: string;
+  segmentiTitolo: Segmento[];
   segmenti: Segmento[];
   /** Testo finale (segmenti concatenati). */
   testo: string;
   /** Avvisi non bloccanti (es. nessun U21 in rosa → fallback). */
   avvisi: string[];
-  /** true se la descrizione contiene almeno un tag giocatore. */
+  /** true se titolo o descrizione contengono almeno un tag giocatore. */
   haTagGiocatore: boolean;
   /** Presente se l'imprevisto è la conseguenza di un vincolo precedente. */
   origine?: { conseguenzaId: string; titolo: string };

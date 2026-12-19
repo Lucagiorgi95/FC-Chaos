@@ -13,6 +13,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog, PromptDialog } from "@/components/dialogs";
+import { Segmented } from "@/components/segmented";
+import { CAMPIONATO_DEFAULT } from "@/lib/staff";
+import { CAMPIONATI, type Campionato } from "@/types";
 import { useCarrieraAttiva, useChaosStore } from "@/store/useChaosStore";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +26,7 @@ export function CareerSwitcher({ className }: { className?: string }) {
   const attiva = useCarrieraAttiva();
   const { creaCarriera, rinominaCarriera, eliminaCarriera, selezionaCarriera } = useChaosStore.getState();
   const [modale, setModale] = useState<Modale>(null);
+  const [campionato, setCampionato] = useState<Campionato>(CAMPIONATO_DEFAULT);
 
   const chiudi = (open: boolean) => !open && setModale(null);
 
@@ -52,7 +56,11 @@ export function CareerSwitcher({ className }: { className?: string }) {
             ))}
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => setModale("nuova")}>
+          <DropdownMenuItem onClick={() => {
+              setCampionato(CAMPIONATO_DEFAULT);
+              setModale("nuova");
+            }}
+          >
             <Plus className="size-4" /> Nuova carriera
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setModale("rinomina")}>
@@ -77,10 +85,21 @@ export function CareerSwitcher({ className }: { className?: string }) {
         placeholder="Es. Rifondazione 2027"
         conferma="Crea"
         onConferma={(nome) => {
-          creaCarriera(nome);
-          toast.success(`Carriera «${nome}» creata`);
+          creaCarriera(nome, campionato);
+          toast.success(`Carriera «${nome}» creata`, { description: `Si parte dalla ${campionato}.` });
         }}
-      />
+      >
+        <div className="grid gap-2">
+          <p className="text-sm font-medium">Campionato di partenza</p>
+          <Segmented
+            ariaLabel="Campionato di partenza"
+            value={campionato}
+            onChange={setCampionato}
+            opzioni={CAMPIONATI.map((c) => ({ valore: c, label: c }))}
+          />
+          <p className="text-xs text-muted-foreground">Decide i presidenti sorteggiabili, lo staff e il tetto stipendi.</p>
+        </div>
+      </PromptDialog>
       <PromptDialog
         open={modale === "rinomina"}
         onOpenChange={chiudi}

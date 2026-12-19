@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { nuovoId } from "@/lib/ids";
 import { carrieraDefault, imprevistiDefault, IMPREVISTI_DEFAULT } from "@/lib/seed";
-import { giocatoriDaSegmenti, tiraSeguito } from "@/lib/chaos-engine";
+import { giocatoriCoinvolti, tiraSeguito } from "@/lib/chaos-engine";
 import { collegaSeguiti, type RigaImprevistoCsv } from "@/lib/events-csv";
 import { trovaPacchetto } from "@/lib/packs";
 import { campionatoDi } from "@/lib/staff";
@@ -21,6 +21,7 @@ import {
   clampInt,
   ETA_MAX,
   migraCategorie,
+  migraTitoliEDurate,
   ETA_MIN,
   normalizzaCarriera,
   OVERALL_MAX,
@@ -60,7 +61,8 @@ export interface ChaosData {
 
 export interface ChaosActions {
   // Carriere
-  creaCarriera: (nome: string) => string;
+  /** `campionato`: quello di partenza (predefinito: Serie A). Resta modificabile in Società fino al primo sorteggio. */
+  creaCarriera: (nome: string, campionato?: Campionato) => string;
   rinominaCarriera: (id: string, nome: string) => void;
   /** Non elimina l'ultima carriera rimasta: restituisce false. */
   eliminaCarriera: (id: string) => boolean;
@@ -171,10 +173,11 @@ export const useChaosStore = create<ChaosState>()(
       ...statoIniziale(),
 
       // --- Carriere --------------------------------------------------------
-      creaCarriera: (nome) => {
+      creaCarriera: (nome, campionato) => {
         const c: Carriera = {
           id: nuovoId("car"),
           nome: nome.trim() || "Nuova carriera",
+          ...(campionato ? { campionato } : {}),
           rosa: [],
           storico: [],
           inArrivo: [],
@@ -294,14 +297,14 @@ export const useChaosStore = create<ChaosState>()(
 
       // --- Storico ---------------------------------------------------------
       accettaImprevisto: (r) => {
-        const giocatori = giocatoriDaSegmenti(r.segmenti);
+        const giocatori = giocatoriCoinvolti(r);
         // La catena è quella attuale del catalogo (può essere cambiata dopo la rivelazione).
         const attuale = get().imprevisti.find((i) => i.id === r.imprevisto.id) ?? r.imprevisto;
         const scatta = tiraSeguito(attuale, "accettazione", get().imprevisti);
         const voce: VoceStorico = {
           id: nuovoId("sto"),
           imprevistoId: r.imprevisto.id,
-          titolo: r.imprevisto.titolo,
+          titolo: r.titolo,
           testo: r.testo,
           categoria: r.imprevisto.categoria,
           gravita: r.imprevisto.gravita,
@@ -311,7 +314,7 @@ export const useChaosStore = create<ChaosState>()(
           seguitoValutato: attuale.seguito?.attivazione === "accettazione",
           ...(r.origine ? { conseguenzaDi: r.origine.titolo } : {}),
         };
-        const nuova = scatta ? nuovaConseguenza(scatta.id, r.imprevisto.titolo, giocatori) : null;
+        const nuova = scatta ? nuovaConseguenza(scatta.id, r.titolo, giocatori) : null;
         set((s) =>
           suCarrieraAttiva(s, (c) => ({
             ...c,
@@ -427,15 +430,19 @@ export const useChaosStore = create<ChaosState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 3,
+      version: 4,
       // v1 → v2: le carriere ricevono la coda `inArrivo` (catene di eventi).
       // v2 → v3: "Pre-Partita" e "Spogliatoio & Infortuni" diventano "Partita & Spogliatoio".
+      // v3 → v4: tag sostituiti nei titoli salvati, imprevisti partita di una sola partita.
       migrate: (persisted, version) => {
         let dati = persisted as ChaosData;
         if (version < 2 && Array.isArray(dati?.carriere)) {
           dati = { ...dati, carriere: dati.carriere.map(normalizzaCarriera) };
         }
         if (version < 3) dati = migraCategorie(dati);
+        if (version < 4 && Array.isArray(dati?.carriere) && Array.isArray(dati.imprevisti)) {
+          dati = migraTitoliEDurate({ ...dati, carriere: dati.carriere.map(normalizzaCarriera) });
+        }
         return dati;
       },
       storage: createJSONStorage(() => localStorage),
