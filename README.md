@@ -188,8 +188,8 @@ Il renderer non ha accesso a Node: `electron/preload.js` espone solo `window.fcC
 
 1. Aggiorna `version` in `package.json` (es. `0.2.0`) e fai il commit.
 2. `git tag v0.2.0 && git push origin main --tags`.
-3. Il workflow `.github/workflows/release.yml` esegue i test, poi compila Windows, macOS e Linux e carica installer e `latest*.yml` in una **release in bozza**.
-4. Su GitHub controlla la bozza e premi **Publish release**: da quel momento le app installate ricevono l'aggiornamento.
+3. Il workflow `.github/workflows/release.yml` esegue i test, poi compila Windows, macOS e Linux e carica installer e `latest*.yml` in una release in bozza.
+4. Quando le tre build sono riuscite, il workflow **pubblica la release da solo**: da quel momento le app installate ricevono l'aggiornamento. Se una build fallisce la release resta in bozza e nessuno riceve nulla.
 
 Il workflow si ferma se il tag non coincide con la versione in `package.json`. Su Windows i download sono differenziali grazie ai file `.blockmap`.
 

@@ -1,5 +1,6 @@
-﻿# Crea una release in bozza su GitHub quando si fa push di un tag v* (es. v0.2.0).
-# Quando la bozza viene pubblicata, electron-updater nelle app installate legge
+﻿# Crea e pubblica una release su GitHub quando si fa push di un tag v* (es. v0.2.0).
+# I tre sistemi caricano i file in una bozza; l'ultimo job la pubblica da solo, ma
+# soltanto se tutte le build sono riuscite. Da lì electron-updater nelle app installate legge
 # latest.yml / latest-mac.yml / latest-linux.yml e scarica l'aggiornamento.
 name: Release
 
@@ -75,3 +76,24 @@ jobs:
         run: npm run release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Parte solo se test e build di tutti i sistemi sono riusciti: altrimenti la
+  # release resta in bozza e le app installate non ricevono nulla.
+  publish:
+    needs: release
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pubblica la release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          file=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name')
+          for f in latest.yml latest-mac.yml latest-linux.yml; do
+            if ! grep -qx "$f" <<< "$file"; then
+              echo "::error::Nella bozza ${GITHUB_REF_NAME} manca ${f}: release non pubblicata"; exit 1
+            fi
+          done
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
